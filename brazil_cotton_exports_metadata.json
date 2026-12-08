@@ -9,10 +9,10 @@
     "52010020",
     "52010090"
   ],
-  "comexstat_updated_date": "2026-08-06",
+  "comexstat_updated_date": "2026-12-04",
   "comexstat_updated_year": "2026",
-  "comexstat_updated_month_number": "07",
-  "updated_at_utc": "2026-09-02T22:45:35Z",
-  "latest_data_month": "2026-07",
-  "rows": 93
+  "comexstat_updated_month_number": "11",
+  "updated_at_utc": "2026-12-07T18:24:34Z",
+  "latest_data_month": "2026-11",
+  "rows": 98
 }

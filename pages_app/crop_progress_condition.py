@@ -10,6 +10,14 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
+from cotton_ginnings_updater import (
+    DATA_FILENAME,
+    align_to_crop_year,
+    fixture_ginnings,
+    get_api_key,
+    load_ginnings,
+    refresh_ginnings,
+)
 from usda_crop_progress_condition_updater import fetch_crop_progress_condition_history
 
 
@@ -538,7 +546,7 @@ def build_progress_lines(df: pd.DataFrame, selected_date: pd.Timestamp) -> go.Fi
         )
 
     fig.add_vline(x=int(selected_date.isocalendar().week), line_dash="dash", line_color="black")
-    fig.update_layout(title=f"Progress ({current_year})")
+    fig.update_layout(title="", height=360)
     apply_report_layout(fig, height=360, y_title="% Progress", y_range=[0, 100])
     fig.update_layout(showlegend=False)
     return fig
@@ -590,18 +598,9 @@ def build_planting_and_harvest_chart(df: pd.DataFrame, selected_date: pd.Timesta
             )
 
     fig.add_vline(x=int(selected_date.isocalendar().week), line_dash="dash", line_color="black")
-    fig.update_layout(title="Planting and Harvest Progress vs Other Years")
+    fig.update_layout(title="", height=340)
     apply_report_layout(fig, height=340, y_title="% of Crop", y_range=[0, 100])
-    fig.update_layout(
-        margin=dict(l=8, r=8, t=72, b=8),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.0,
-            xanchor="left",
-            x=0,
-        ),
-    )
+    fig.update_layout(showlegend=False)
     return fig
 
 
@@ -707,9 +706,178 @@ def build_good_excellent_chart(df: pd.DataFrame, selected_date: pd.Timestamp) ->
             )
 
     fig.add_vline(x=int(selected_date.isocalendar().week), line_dash="dash", line_color="black")
-    fig.update_layout(title="Good + Excellent vs Other Years")
+    fig.update_layout(title="", height=280)
     apply_report_layout(fig, height=280, y_title="% Good + Excellent", y_range=[0, 100])
     return fig
+
+
+def build_ginnings_chart(df: pd.DataFrame, series_name: str, selected_release: pd.Timestamp) -> go.Figure:
+    series = df[
+        (df["series_name"] == series_name)
+        & (df["agg_level_desc"] == "NATIONAL")
+    ].dropna(subset=["value", "release_date"]).copy()
+    if series.empty:
+        return go.Figure()
+
+    current_crop_year = int(selected_release.year if selected_release.month >= 8 else selected_release.year - 1)
+    historical_years = list(range(current_crop_year - 20, current_crop_year))
+    series = align_to_crop_year(series)
+
+    fig = go.Figure()
+    for crop_year in historical_years:
+        year_df = series[series["crop_year"] == crop_year].sort_values("crop_year_day")
+        if year_df.empty:
+            continue
+        fig.add_trace(go.Scatter(
+            x=year_df["crop_year_day"], y=year_df["value"], mode="lines",
+            name=str(crop_year), line=dict(width=1.5, color="#9ca3af"), opacity=0.65,
+            customdata=[[pd.Timestamp(d).strftime("%Y-%m-%d")] for d in year_df["release_date"]],
+            hovertemplate="%{fullData.name}<br>Crop year day %{x}<br>%{y:,.0f} running bales<br>%{customdata}<extra></extra>",
+        ))
+
+    current = series[
+        (series["crop_year"] == current_crop_year)
+        & (series["release_date"] <= selected_release)
+    ].sort_values("crop_year_day")
+    if not current.empty:
+        fig.add_trace(go.Scatter(
+            x=current["crop_year_day"], y=current["value"], mode="lines+markers",
+            name=f"{current_crop_year} current", line=dict(width=3.5, color="#15803d"),
+            customdata=[[pd.Timestamp(d).strftime("%Y-%m-%d")] for d in current["release_date"]],
+            hovertemplate=f"%{{fullData.name}}<br>Crop year day %{{x}}<br>%{{y:,.0f}} running bales<br>%{{customdata}}<extra></extra>",
+        ))
+
+    fig.update_layout(
+        title="", height=430,
+        hovermode="x unified", legend=dict(orientation="h", yanchor="bottom", y=1.02),
+        paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=64, b=8),
+        xaxis=dict(title="Days after August 1", showgrid=True, gridcolor="#d9d9d9"),
+        yaxis=dict(title="Running bales ginned", showgrid=True, gridcolor="#d9d9d9", tickformat=",.0f"),
+    )
+    return fig
+
+
+def build_ginnings_state_table(df: pd.DataFrame, series_name: str, selected_release: pd.Timestamp) -> pd.DataFrame:
+    selected_year = int(selected_release.year if selected_release.month >= 8 else selected_release.year - 1)
+    prior_year = selected_year - 1
+
+    national = df[
+        (df["series_name"] == series_name)
+        & (df["agg_level_desc"] == "NATIONAL")
+    ].copy()
+    if national.empty:
+        national_current = pd.DataFrame()
+    else:
+        exact_national = national[national["release_date"] == selected_release]
+        if not exact_national.empty:
+            national_current = exact_national.iloc[-1:].copy()
+        else:
+            available_national = national[national["release_date"] <= selected_release].sort_values("release_date")
+            national_current = available_national.iloc[-1:].copy() if not available_national.empty else pd.DataFrame()
+
+    selected_day = None if national_current.empty else int(national_current.iloc[-1]["crop_year_day"])
+    prior_national = national[national["crop_year"] == prior_year].copy()
+    if not prior_national.empty and selected_day is not None:
+        prior_national_row = prior_national.iloc[
+            (prior_national["crop_year_day"] - selected_day).abs().argmin()
+        ]
+    else:
+        prior_national_row = None
+
+    if national_current.empty:
+        national_total = None
+        national_selected_value = None
+        national_status = None
+    else:
+        national_record = national_current.iloc[-1]
+        national_total = national_record["value"]
+        national_selected_value = national_record["Value"]
+        national_status = national_record["value_status"]
+
+    national_prior_value = None if prior_national_row is None else prior_national_row["value"]
+    national_change = (
+        None if national_total is None or pd.isna(national_prior_value)
+        else national_total - national_prior_value
+    )
+
+    rows = [{
+        "State": "National",
+        "Selected release": national_status if national_status in {"(D)", "(Z)", "(NA)"} else national_selected_value,
+        "Prior-year comparable release": national_prior_value,
+        "Change": national_change,
+        "National share": 100.0 if national_total is not None else None,
+    }]
+
+    states = df[
+        (df["series_name"] == series_name)
+        & (df["agg_level_desc"] == "STATE")
+    ].copy()
+
+    for state_name, state_df in states.groupby("state_name"):
+        exact = state_df[state_df["release_date"] == selected_release]
+        if not exact.empty:
+            selected_row = exact.iloc[-1]
+        else:
+            nearby = state_df[state_df["release_date"] <= selected_release].sort_values("release_date")
+            if nearby.empty:
+                continue
+            selected_row = nearby.iloc[-1]
+
+        prior_history = state_df[state_df["crop_year"] == prior_year].copy()
+        prior_value = None
+        if not prior_history.empty:
+            selected_state_day = int(selected_row["crop_year_day"])
+            prior_row = prior_history.iloc[
+                (prior_history["crop_year_day"] - selected_state_day).abs().argmin()
+            ]
+            prior_value = prior_row["value"]
+
+        selected_value = selected_row["Value"]
+        if selected_row["value_status"] in {"(D)", "(Z)", "(NA)"}:
+            selected_value = selected_row["value_status"]
+
+        change = (
+            None if pd.isna(selected_row["value"] ) or pd.isna(prior_value)
+            else selected_row["value"] - prior_value
+        )
+        share = (
+            None if pd.isna(selected_row["value"]) or national_total is None or pd.isna(national_total)
+            else 100.0 * selected_row["value"] / national_total
+        )
+        rows.append({
+            "State": state_name,
+            "Selected release": selected_value,
+            "Prior-year comparable release": prior_value,
+            "Change": change,
+            "National share": share,
+        })
+
+    result = pd.DataFrame(rows)
+    return pd.concat(
+        [result[result["State"] == "National"], result[result["State"] != "National"].sort_values("State")],
+        ignore_index=True,
+    )
+
+
+@st.cache_data(show_spinner=False, ttl=21600)
+def load_ginnings_cache(api_key: str | None, force_token: int = 0) -> tuple[pd.DataFrame, list[str], str | None]:
+    if not api_key:
+        return pd.DataFrame(), [], "missing_api_key"
+
+    result = refresh_ginnings(
+        data_dir=BASE_DIR,
+        api_key=api_key,
+        force=force_token > 0,
+    )
+    if result["skipped"]:
+        return pd.DataFrame(), [], result["reason"]
+    if result["reason"]:
+        return pd.DataFrame(), result.get("warnings", []), result.get("error") or result["reason"]
+
+    df = load_ginnings(BASE_DIR / DATA_FILENAME)
+    if df.empty:
+        return pd.DataFrame(), result.get("warnings", []), "empty_response"
+    return df, result.get("warnings", []), None
 
 
 def render_crop_progress_condition():
@@ -786,6 +954,7 @@ def render_crop_progress_condition():
         use_container_width=True,
     )
     st.plotly_chart(build_progress_lines(progress_df, progress_date), use_container_width=True)
+    render_cotton_ginnings_monitor()
 
     with st.spinner("Loading planting progress by state..."):
         state_bar_source = load_all_states_crop_progress_data(
@@ -794,12 +963,98 @@ def render_crop_progress_condition():
             year=int(progress_date.year),
         )
     state_planting_fig = build_state_planting_bar_chart(state_bar_source, progress_date)
-    if len(state_planting_fig.data) == 0:
-        st.info("No state planting progress bar chart is available for the selected crop and progress report date.")
-    else:
+    if len(state_planting_fig.data) > 0:
         st.plotly_chart(state_planting_fig, use_container_width=True)
 
     st.caption(
         f"Using national {crop} progress data through {progress_date.date()} and "
         f"condition data through {condition_date.date()}."
     )
+
+
+def render_cotton_ginnings_monitor():
+    st.subheader("Cotton ginnings monitor")
+    controls = st.columns([1, 1, 2])
+    with controls[0]:
+        series_name = st.segmented_control("Cotton type", ["All cotton", "Upland", "Pima"], default="All cotton")
+    with controls[1]:
+        dry_run = st.toggle("Dry-run fixture", value=False, key="cotton_ginnings_fixture")
+    with controls[2]:
+        refresh = st.button("Refresh NASS data", icon=":material/refresh:")
+
+    api_key = get_api_key()
+    if dry_run:
+        ginnings_df = fixture_ginnings()
+        warnings = []
+        error = None
+    else:
+        ginnings_df, warnings, error = load_ginnings_cache(api_key, int(refresh))
+
+    if error == "missing_api_key":
+        st.warning("Set `USDA_QUICKSTATS_API_KEY` in Streamlit secrets or the environment to load NASS ginnings data.")
+        ginnings_df = pd.DataFrame()
+    elif error:
+        st.error(f"USDA NASS data could not be loaded: {error}")
+        ginnings_df = pd.DataFrame()
+
+    if ginnings_df.empty:
+        st.info("No cotton ginnings data is available. Enable dry-run fixture mode to test the monitor.")
+        return
+
+    selected_series = ginnings_df[
+        (ginnings_df["series_name"] == series_name)
+        & (ginnings_df["agg_level_desc"] == "NATIONAL")
+    ].copy()
+    release_dates = sorted(selected_series["release_date"].dropna().unique())
+    if not release_dates:
+        st.info("No releases are available for the selected cotton type.")
+        return
+
+    release_index = len(release_dates) - 1
+    selected_release = st.selectbox(
+        "Release date",
+        [pd.Timestamp(d) for d in release_dates],
+        index=release_index,
+        format_func=lambda d: pd.Timestamp(d).strftime("%Y-%m-%d"),
+        key="cotton_ginnings_release",
+    )
+
+    chart_col, table_col = st.columns([2, 1], vertical_alignment="top")
+
+    with chart_col:
+        st.markdown(f"**Cumulative Cotton Ginnings - {series_name}**")
+        st.plotly_chart(build_ginnings_chart(ginnings_df, series_name, pd.Timestamp(selected_release)))
+
+    with table_col:
+        state_table = build_ginnings_state_table(ginnings_df, series_name, pd.Timestamp(selected_release))
+        st.markdown("**Ginnings by state**")
+        if state_table.empty:
+            st.info("No state-level ginnings data is available for this release.")
+        else:
+            st.dataframe(
+                state_table,
+                hide_index=True,
+                column_config={
+                    "State": st.column_config.TextColumn("State", width="small"),
+                    "Selected release": st.column_config.TextColumn("Selected", width="small"),
+                    "Prior-year comparable release": st.column_config.NumberColumn("Prior year", width="small", format="%,.0f"),
+                    "Change": st.column_config.NumberColumn("Change", width="small", format="%,.0f"),
+                    "National share": st.column_config.NumberColumn("National %", width="small", format="%.2f%%"),
+                },
+            )
+            st.caption(
+                f"Prior-year comparison uses the nearest NASS release to the same crop-year position as "
+                f"{pd.Timestamp(selected_release).date()}, not the immediately preceding report 15 days earlier."
+            )
+
+    latest_release = pd.Timestamp(release_dates[-1])
+    st.caption(
+        f"Source: USDA NASS Quick Stats | Units: running bales | Latest release: {latest_release.date()} | "
+        "NASS revises estimates in the annual report published in May. State values may not sum to the national total because of withheld data."
+    )
+    if warnings:
+        with st.expander("Data quality notes", expanded=False):
+            for warning in warnings[:25]:
+                st.write(warning)
+            if len(warnings) > 25:
+                st.caption(f"Additional data quality warnings: {len(warnings) - 25}")

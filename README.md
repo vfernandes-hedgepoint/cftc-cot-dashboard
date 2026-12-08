@@ -23,3 +23,40 @@ duplicate rows, and downloads missing previously saved month/code pairs fail the
 job before committing. Existing repository data is retained; inspect the failed
 run's logs and retry manually if needed. Historical revisions are included on
 successful refreshes. The app's existing runtime refresh remains available.
+
+## Cotton ginnings monitor
+
+The **Cotton ginnings monitor** appears below the crop progress chart on **Crop Progress & Condition**. It uses USDA NASS Quick Stats data for cumulative cotton ginnings, with All cotton, Upland, and Pima selectors.
+
+### Setup
+
+The app reuses `USDA_QUICKSTATS_API_KEY` from Streamlit secrets, then checks `QUICKSTATS_API_KEY` and `NASS_API_KEY`, environment variables, and the local `.streamlit/secrets.toml` file.
+
+For a local environment:
+
+```powershell
+$env:USDA_QUICKSTATS_API_KEY = "YOUR_NASS_API_KEY"
+pip install -r requirements.txt
+streamlit run .\CoT_streamlit.py
+```
+
+For Streamlit Community Cloud, set `USDA_QUICKSTATS_API_KEY` in the app's Secrets settings. Do not commit the key or `.streamlit/secrets.toml`.
+
+The monitor caches API results in Streamlit for six hours and saves successful live responses to `usda_cotton_ginnings.parquet`. Use **Refresh NASS data** to force a new cached load. Enable **Dry-run fixture** for a key-free test dataset.
+
+### Tests
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The tests cover cotton crop-year alignment (August 1 starts the season), release-period date mapping, parsing of NASS `(D)` values, duplicate releases, and non-monotonic cumulative values.
+
+### Data assumptions
+
+- Source: USDA NASS Quick Stats Survey data.
+- Unit: running bales.
+- National and state rows use `COTTON - GINNED BALES, MEASURED IN RUNNING BALES`, with equivalent Upland and Pima short descriptions.
+- `reference_period_desc` values are mapped to approximate release dates: mid-month periods use the 15th and first-of-month periods use the 1st. The exact NASS release date may differ and should be confirmed against the release calendar before relying on it for publication.
+- API ginnings history discovered through the parameter endpoints starts in 2014 for All cotton, Upland, and Pima; older seasons may not be available in the running-bales series.
+- May annual revisions are reported by NASS and should be treated as revised estimates rather than as original release values.
