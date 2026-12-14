@@ -777,10 +777,17 @@ def build_ginnings_state_table(df: pd.DataFrame, series_name: str, selected_rele
 
     selected_day = None if national_current.empty else int(national_current.iloc[-1]["crop_year_day"])
     prior_national = national[national["crop_year"] == prior_year].copy()
-    if not prior_national.empty and selected_day is not None:
-        prior_national_row = prior_national.iloc[
-            (prior_national["crop_year_day"] - selected_day).abs().argmin()
-        ]
+    if not prior_national.empty and not national_current.empty:
+        selected_period = national_current.iloc[-1]["reference_period_desc"]
+        exact_prior = prior_national[
+            prior_national["reference_period_desc"] == selected_period
+        ].sort_values("release_date")
+        if not exact_prior.empty:
+            prior_national_row = exact_prior.iloc[-1]
+        elif selected_day is not None:
+            prior_national_row = prior_national.iloc[
+                (prior_national["crop_year_day"] - selected_day).abs().argmin()
+            ]
     else:
         prior_national_row = None
 
@@ -826,11 +833,18 @@ def build_ginnings_state_table(df: pd.DataFrame, series_name: str, selected_rele
         prior_history = state_df[state_df["crop_year"] == prior_year].copy()
         prior_value = None
         if not prior_history.empty:
-            selected_state_day = int(selected_row["crop_year_day"])
-            prior_row = prior_history.iloc[
-                (prior_history["crop_year_day"] - selected_state_day).abs().argmin()
-            ]
-            prior_value = prior_row["value"]
+            selected_period = selected_row["reference_period_desc"]
+            exact_prior = prior_history[
+                prior_history["reference_period_desc"] == selected_period
+            ].sort_values("release_date")
+            if not exact_prior.empty:
+                prior_value = exact_prior.iloc[-1]["value"]
+            else:
+                selected_state_day = int(selected_row["crop_year_day"])
+                prior_row = prior_history.iloc[
+                    (prior_history["crop_year_day"] - selected_state_day).abs().argmin()
+                ]
+                prior_value = prior_row["value"]
 
         selected_value = selected_row["Value"]
         if selected_row["value_status"] in {"(D)", "(Z)", "(NA)"}:
