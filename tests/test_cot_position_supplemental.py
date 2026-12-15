@@ -68,9 +68,10 @@ class SupplementalPositionTests(unittest.TestCase):
         })
 
         table = build_supplemental_net_table(df, "All")
-        self.assertEqual(table.iloc[0]["Noncommercial"], 80)
-        self.assertEqual(table.iloc[0]["Commercial"], 50)
-        self.assertEqual(table.iloc[0]["Nonreportable"], 30)
+        row = table.loc[table["date"] == pd.Timestamp("2026-01-06")].iloc[0]
+        self.assertEqual(row["Noncommercial"], 80)
+        self.assertEqual(row["Commercial"], 50)
+        self.assertEqual(row["Nonreportable"], 30)
 
 
 class DisaggregatedIsolationTests(unittest.TestCase):
@@ -108,12 +109,12 @@ class IndexTradesNetTableTests(unittest.TestCase):
 
 
 class IndexTradesSnapshotTests(unittest.TestCase):
-    def test_snapshot_only_values_are_not_backfilled(self):
+    def test_historical_values_fill_matching_workbook_dates(self):
         workbook_dates = pd.to_datetime(["2026-12-08", "2026-12-01"])
         index_history = pd.DataFrame({
-            "commodity": ["Cotton"],
-            "report_date": pd.to_datetime(["2026-12-08"]),
-            "index_net": [74874],
+            "commodity": ["Cotton", "Cotton"],
+            "report_date": pd.to_datetime(["2026-12-08", "2026-12-01"]),
+            "index_net": [74874, 73370],
         })
 
         workbook_table = pd.DataFrame({"date": workbook_dates})
@@ -125,7 +126,7 @@ class IndexTradesSnapshotTests(unittest.TestCase):
         )
 
         self.assertEqual(merged.iloc[0]["Index Trades"], 74874)
-        self.assertTrue(pd.isna(merged.iloc[1]["Index Trades"]))
+        self.assertEqual(merged.iloc[1]["Index Trades"], 73370)
 
 
 if __name__ == "__main__":

@@ -801,7 +801,6 @@ def render_supplemental_position():
             st.plotly_chart(fig_spread, use_container_width=True)
 
 
-@st.cache_data(ttl=21600, show_spinner=False)
 def load_index_trades_history() -> pd.DataFrame:
     return load_index_trades(INDEX_TRADES_DATA_FILENAME)
 
