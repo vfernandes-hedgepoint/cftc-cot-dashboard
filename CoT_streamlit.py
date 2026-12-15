@@ -25,7 +25,6 @@ st.set_page_config(layout="wide")
 st.title("Cotton Trading Dashboard")
 
 
-from CoT_updater import run_update_check
 from comexstat_cotton_exports_updater import refresh_brazil_cotton_exports
 from usda_crop_progress_condition_updater import refresh_crop_progress_condition_data
 from pages_app.open_interest import render_open_interest
@@ -70,76 +69,6 @@ def render_home():
     )
 
     st.caption("Use the sidebar to navigate between sections.")
-
-# ------------------------------------------------
-# Run updater once per session
-# ------------------------------------------------
-if "cot_update_ran" not in st.session_state:
-    st.session_state["cot_update_ran"] = True
-
-    with st.spinner("Checking for CFTC CoT updates..."):
-        try:
-            result = run_update_check(data_dir=".", force=False)  # set data_dir to where your xlsx files live
-            if result["did_update"]:
-                st.success(
-                    f"CoT files updated (local {result['sentinel_local']} → CFTC {result['sentinel_cftc']})."
-                )
-                for msg in result["messages"]:
-                    st.caption(msg)
-            else:
-                st.info(f"CoT files already up to date (latest {result['sentinel_local']}).")
-        except Exception as e:
-            st.error(f"CoT update check failed: {e}")
-            st.stop()
-
-
-# ------------------------------------------------
-# Run cotton on-call updater once per session
-# ------------------------------------------------
-if "on_call_update_ran" not in st.session_state:
-    st.session_state["on_call_update_ran"] = True
-
-    with st.spinner("Checking for cotton on-call updates..."):
-        try:
-            try:
-                from cotton_on_call_updater import build_cotton_on_call_parquet
-            except ModuleNotFoundError as e:
-                missing_module = getattr(e, "name", None) or "a scraper dependency"
-                st.info(
-                    f"Cotton on-call auto-update skipped because `{missing_module}` is not installed in this Streamlit environment."
-                )
-                build_cotton_on_call_parquet = None
-
-            if build_cotton_on_call_parquet is not None:
-                try:
-                    on_call_result = build_cotton_on_call_parquet(
-                        data_dir=".",
-                        force=False,
-                    )
-                except Exception:
-                    # Work-PC fallback when Python HTTPS/proxy handling blocks a normal request.
-                    on_call_result = build_cotton_on_call_parquet(
-                        data_dir=".",
-                        force=False,
-                        trust_env=False,
-                        verify=False,
-                    )
-
-                if on_call_result.get("did_update"):
-                    latest_release = on_call_result.get("latest_release_date")
-                    latest_as_of = on_call_result.get("latest_report_date")
-                    st.success(
-                        "Cotton on-call parquet updated "
-                        f"(released {latest_release or 'N/A'}, as of {latest_as_of or 'N/A'})."
-                    )
-                    if on_call_result["errors"]:
-                        st.warning(
-                            f"Cotton on-call update completed with {len(on_call_result['errors'])} parsing gaps."
-                        )
-                else:
-                    st.info("Cotton on-call parquet already up to date.")
-        except Exception as e:
-            st.warning(f"Cotton on-call update check failed: {e}")
 
 # ------------------------------------------------
 # Run USDA crop progress / condition updater once per session

@@ -3,6 +3,11 @@ import streamlit as st
 from pathlib import Path
 import plotly.graph_objects as go
 
+from cot_index_trades_updater import (
+    DATA_FILENAME as INDEX_TRADES_DATA_FILENAME,
+    load_index_trades,
+)
+
 
 COMMODITY_SHEETS = {
     "Corn": "Corn",
@@ -35,7 +40,7 @@ SUPPLEMENTAL_COMMODITY_SHEETS = {
     "SBO": "SBO",
 }
 
-SUPPLEMENTAL_TRADERS = ["Noncommercial", "Commercial", "Nonreportable"]
+SUPPLEMENTAL_TRADERS = ["Noncommercial", "Commercial", "Index Trades", "Nonreportable"]
 
 
 def resolve_position_columns(df, trader, crop):
@@ -272,16 +277,27 @@ def build_net_table(df, crop):
     return out.sort_values("date")
 
 
-def build_supplemental_net_table(df: pd.DataFrame, crop: str) -> pd.DataFrame:
+def build_supplemental_net_table(df: pd.DataFrame, crop: str, commodity: str = "Cotton") -> pd.DataFrame:
     out = None
     for trader in SUPPLEMENTAL_TRADERS:
-        long_col, short_col, _ = resolve_supplemental_columns(df, trader, crop)
-        if long_col is None or short_col is None:
-            continue
+        if trader == "Index Trades":
+            index_history = load_index_trades_history()
+            index_history = index_history[index_history["commodity"] == commodity].copy()
+            if index_history.empty:
+                continue
+            tmp = pd.DataFrame({
+                "date": pd.to_datetime(index_history["report_date"], errors="coerce"),
+                "Index Trades": pd.to_numeric(index_history["index_net"], errors="coerce"),
+            })
+        else:
+            long_col, short_col, _ = resolve_supplemental_columns(df, trader, crop)
+            if long_col is None or short_col is None:
+                continue
 
-        tmp = df[["report_date", long_col, short_col]].copy()
-        tmp[trader] = pd.to_numeric(tmp[long_col], errors="coerce") - pd.to_numeric(tmp[short_col], errors="coerce")
-        tmp = tmp[["report_date", trader]].rename(columns={"report_date": "date"})
+            tmp = df[["report_date", long_col, short_col]].copy()
+            tmp[trader] = pd.to_numeric(tmp[long_col], errors="coerce") - pd.to_numeric(tmp[short_col], errors="coerce")
+            tmp = tmp[["report_date", trader]].rename(columns={"report_date": "date"})
+
         out = tmp if out is None else out.merge(tmp, on="date", how="outer")
 
     if out is None:
@@ -645,12 +661,12 @@ def render_supplemental_position():
         key="supplemental_position_commodity",
     )
 
-    df = _load_supplemental_commodity_df_cached(commodity)
+    df = load_supplemental_commodity_df(commodity)
     if df.empty:
         st.warning("No Index Supplemental data is available for the selected commodity.")
         return
 
-    net_table = build_supplemental_net_table(df, crop="All")
+    net_table = build_supplemental_net_table(df, crop="All", commodity=commodity)
     st.markdown("### <center>Net Supplemental Positions by Trader Type</center>", unsafe_allow_html=True)
 
     display_df = net_table.sort_values("date", ascending=False).copy()
@@ -676,12 +692,28 @@ def render_supplemental_position():
         key="supplemental_position_crop",
     )
 
-    st.subheader("Index Supplemental Position Visualized")
+    if trader == "Index Trades":
+        crop = "All"
+        index_history = load_index_trades_history()
+        pos_df = build_index_trades_position_df(index_history, commodity)
 
-    pos_df = build_supplemental_position_df(df, trader, crop)
-    if pos_df.empty:
-        st.warning("No Index Supplemental position columns are available for this trader and crop selection.")
-        return
+        if pos_df.empty:
+            st.warning("No live Index Trades data is available for the selected commodity.")
+            return
+
+        latest = pos_df.sort_values("report_date").iloc[-1]
+        snapshot = pd.DataFrame([{
+            "Report date": latest["report_date"].strftime("%Y-%m-%d"),
+            "Index Long": latest["long"],
+            "Index Short": latest["short"],
+            "Index Net": latest["net"],
+        }])
+        st.markdown("### <center>Latest Index Trades</center>", unsafe_allow_html=True)
+        st.dataframe(snapshot, hide_index=True)
+    else:
+        pos_df = build_supplemental_position_df(df, trader, crop)
+
+    st.subheader("Index Supplemental Position Visualized")
 
     available_years = get_available_years(pos_df)
     selected_years = st.multiselect(
@@ -741,7 +773,7 @@ def render_supplemental_position():
         ref_band=short_band,
         color_map=color_map,
         yaxis_range=long_short_range,
-        show_legend=False,
+        show_legend=False
     )
 
     st.plotly_chart(fig_net, use_container_width=True)
@@ -767,3 +799,22 @@ def render_supplemental_position():
                 show_legend=False,
             )
             st.plotly_chart(fig_spread, use_container_width=True)
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def load_index_trades_history() -> pd.DataFrame:
+    return load_index_trades(INDEX_TRADES_DATA_FILENAME)
+
+
+def build_index_trades_position_df(df: pd.DataFrame, commodity: str) -> pd.DataFrame:
+    out = df.copy()
+    out["report_date"] = pd.to_datetime(out["report_date"], errors="coerce")
+    out = out.dropna(subset=["report_date"])
+    out = out[out["commodity"] == commodity].copy()
+    out["year"] = out["report_date"].dt.year
+    out["week_of_year"] = ((out["report_date"].dt.dayofyear - 1) // 7) + 1
+    out["long"] = pd.to_numeric(out["index_long"], errors="coerce")
+    out["short"] = pd.to_numeric(out["index_short"], errors="coerce")
+    out["spread"] = pd.NA
+    out["net"] = out["long"] - out["short"]
+    return out[["report_date", "year", "week_of_year", "long", "short", "spread", "net"]].sort_values("report_date")

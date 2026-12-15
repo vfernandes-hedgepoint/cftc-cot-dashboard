@@ -60,3 +60,13 @@ The tests cover cotton crop-year alignment (August 1 starts the season), release
 - `reference_period_desc` values are mapped to approximate release dates: mid-month periods use the 15th and first-of-month periods use the 1st. The exact NASS release date may differ and should be confirmed against the release calendar before relying on it for publication.
 - API ginnings history discovered through the parameter endpoints starts in 2014 for All cotton, Upland, and Pima; older seasons may not be available in the running-bales series.
 - May annual revisions are reported by NASS and should be treated as revised estimates rather than as original release values.
+
+## CFTC report updates
+
+CFTC-derived datasets are refreshed by GitHub Actions rather than by the Streamlit app at startup:
+
+- `update-cot-reports.yml`: Disaggregated Futures Only and Futures + Options workbooks, plus the Supplemental workbook.
+- `update-cot-on-call.yml`: Cotton On-Call parquet.
+- `update-cot-index-trades.yml`: Supplemental HTML Index Trades parquet.
+
+The app loads the saved workbook/parquet files and does not run CFTC network update checks when a session starts. Manual workflow runs are available from the repository's Actions tab.

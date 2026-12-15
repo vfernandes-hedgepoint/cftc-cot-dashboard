@@ -92,5 +92,41 @@ class UpdaterRegistrationTests(unittest.TestCase):
         self.assertIn("Cotton", FILES["CoT_Supplemental.xlsx"]["sheets"])
 
 
+class IndexTradesNetTableTests(unittest.TestCase):
+    def test_index_trades_column_exists_and_is_distinct(self):
+        df = pd.DataFrame({
+            "report_date": pd.to_datetime(["2026-12-08"]),
+            "noncomm_positions_long_all": [82930],
+            "noncomm_positions_short_all": [30644],
+            "comm_positions_long_all": [149229],
+            "comm_positions_short_all": [125408],
+            "nonrept_positions_long_all": [17457],
+            "nonrept_positions_short_all": [8520],
+        })
+        table = build_supplemental_net_table(df, "All", commodity="Cotton")
+        self.assertIn("Index Trades", table.columns)
+
+
+class IndexTradesSnapshotTests(unittest.TestCase):
+    def test_snapshot_only_values_are_not_backfilled(self):
+        workbook_dates = pd.to_datetime(["2026-12-08", "2026-12-01"])
+        index_history = pd.DataFrame({
+            "commodity": ["Cotton"],
+            "report_date": pd.to_datetime(["2026-12-08"]),
+            "index_net": [74874],
+        })
+
+        workbook_table = pd.DataFrame({"date": workbook_dates})
+        index_values = index_history[index_history["commodity"] == "Cotton"]
+        merged = workbook_table.merge(
+            index_values[["report_date", "index_net"]].rename(columns={"report_date": "date", "index_net": "Index Trades"}),
+            on="date",
+            how="left",
+        )
+
+        self.assertEqual(merged.iloc[0]["Index Trades"], 74874)
+        self.assertTrue(pd.isna(merged.iloc[1]["Index Trades"]))
+
+
 if __name__ == "__main__":
     unittest.main()

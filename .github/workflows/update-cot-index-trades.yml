@@ -1,0 +1,52 @@
+name: Update COT Index Trades
+
+on:
+  schedule:
+    - cron: "10 16 * * *"
+    - cron: "10 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cot-index-trades
+  cancel-in-progress: false
+
+jobs:
+  update-cot-index-trades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install updater dependencies
+        run: python -m pip install pandas pyarrow requests beautifulsoup4
+
+      - name: Refresh Index Trades CSV snapshot
+        run: python -c "from cot_index_trades_updater import refresh_index_trades; r=refresh_index_trades('.'); print(r); raise SystemExit(1 if r.get('reason') else 0)"
+
+      - name: Commit updated Index Trades snapshot
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cot_index_trades.parquet
+          if git diff --cached --quiet; then
+            echo "No Index Trades changes to commit."
+          else
+            git commit -m "Update COT Index Trades"
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          fi
