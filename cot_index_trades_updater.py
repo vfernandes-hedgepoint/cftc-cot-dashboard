@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import urljoin
+import io
 import re
 import csv
-import io
+import zipfile
 
 import pandas as pd
 import requests
@@ -28,6 +30,9 @@ CFTC_CODE_BY_COMMODITY = {
     "SBM": "026603",
     "SBO": "007601",
 }
+
+HISTORICAL_INDEX_URL = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm"
+HISTORICAL_INDEX_TEXT_TEMPLATE = "https://www.cftc.gov/files/dea/history/dea_cit_txt_{year}.zip"
 
 
 def _clean_int(value: object) -> int | None:
@@ -224,10 +229,14 @@ def load_index_trades(path: str | Path) -> pd.DataFrame:
     return df.sort_values("report_date")
 
 
-def refresh_index_trades(data_dir: str | Path = ".", force: bool = False) -> dict:
+def refresh_index_trades(data_dir: str | Path = ".", force: bool = False, backfill: bool = False) -> dict:
     del force
     data_dir = Path(data_dir)
     path = data_dir / DATA_FILENAME
+
+    backfill_result = None
+    if backfill:
+        backfill_result = backfill_index_trades(data_dir)
 
     snapshots = []
     errors = []
@@ -294,5 +303,163 @@ def refresh_index_trades(data_dir: str | Path = ".", force: bool = False) -> dic
         "latest_report_date": combined["report_date"].max() if not combined.empty else None,
         "rows": len(combined),
         "source": source,
+        "errors": errors,
+        "backfill": backfill_result,
+    }
+
+
+if __name__ == "__main__":
+    print(refresh_index_trades(".", backfill=True))
+
+
+def fetch_historical_index_trades_urls(timeout: int = 120) -> list[str]:
+    response = requests.get(HISTORICAL_INDEX_URL, timeout=timeout)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    urls = []
+    for anchor in soup.find_all("a", href=True):
+        href = str(anchor["href"])
+        if "/dea_cit_txt_" not in href or not href.lower().endswith(".zip"):
+            continue
+        if "_2006_2016" in href:
+            continue
+        url = urljoin(HISTORICAL_INDEX_URL, href)
+        if url not in urls:
+            urls.append(url)
+    return urls
+
+
+def parse_index_trades_historical_zip(zip_bytes: bytes) -> pd.DataFrame:
+    snapshots = []
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
+        text_names = [
+            name for name in archive.namelist()
+            if name.lower().endswith((".txt", ".csv"))
+        ]
+        if not text_names:
+            raise ValueError("Historical CIT ZIP contained no text file")
+
+        raw = archive.read(text_names[0])
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw.decode("latin-1")
+
+    reader = csv.DictReader(io.StringIO(text))
+    required = {"CFTC_Contract_Market_Code"}
+    date_columns = ["As_of_Date_In_Form_YYYY-MM-DD", "As_of_Date_In_Form_MM/DD/YYYY"]
+    if reader.fieldnames is None or not required.issubset(set(reader.fieldnames)):
+        raise ValueError("Historical CIT text did not contain the expected header columns")
+
+    code_to_commodity = {code: commodity for commodity, code in CFTC_CODE_BY_COMMODITY.items()}
+    for row in reader:
+        cftc_code = str(row.get("CFTC_Contract_Market_Code", "")).strip()
+        commodity = code_to_commodity.get(cftc_code)
+        if commodity is None:
+            continue
+
+        date_value = next((str(row.get(column, "")).strip() for column in date_columns if str(row.get(column, "")).strip()), "")
+        report_date = pd.to_datetime(date_value, errors="coerce")
+
+        index_long = _clean_int(row.get("CIT_Positions_Long_All"))
+        index_short = _clean_int(row.get("CIT_Positions_Short_All"))
+        if pd.isna(report_date) or index_long is None or index_short is None:
+            continue
+
+        index_long_pct = pd.to_numeric(str(row.get("Pct_OI_CIT_Long_All", "")).strip(), errors="coerce")
+        index_short_pct = pd.to_numeric(str(row.get("Pct_OI_CIT_Short_All", "")).strip(), errors="coerce")
+
+        snapshots.append({
+            "commodity": commodity,
+            "market_name": str(row.get("Market_and_Exchange_Names", "")).strip(),
+            "report_date": report_date,
+            "open_interest": _clean_int(row.get("Open_Interest_All")),
+            "index_long": index_long,
+            "index_short": index_short,
+            "index_net": index_long - index_short,
+            "index_long_change": _clean_int(row.get("Change_CIT_Long_All")),
+            "index_short_change": _clean_int(row.get("Change_CIT_Short_All")),
+            "index_long_pct_oi": None if pd.isna(index_long_pct) else float(index_long_pct),
+            "index_short_pct_oi": None if pd.isna(index_short_pct) else float(index_short_pct),
+        })
+
+    if not snapshots:
+        raise ValueError("Historical CIT text contained no supported commodity rows")
+    return pd.DataFrame(snapshots)
+
+
+def backfill_index_trades(data_dir: str | Path = ".", timeout: int = 120) -> dict:
+    data_dir = Path(data_dir)
+    path = data_dir / DATA_FILENAME
+    existing = load_index_trades(path)
+
+    urls = fetch_historical_index_trades_urls(timeout=timeout)
+    if not urls:
+        return {"did_update": False, "reason": "no_historical_urls", "path": str(path), "rows": len(existing)}
+
+    existing_pairs = set()
+    existing_year_commodities = set()
+    if not existing.empty:
+        existing_pairs = set(
+            zip(existing["commodity"].astype(str), existing["report_date"].dt.strftime("%Y-%m-%d"))
+        )
+        existing_year_commodities = set(
+            zip(existing["commodity"].astype(str), existing["report_date"].dt.year.astype(int))
+        )
+
+    downloaded = []
+    errors = []
+    for url in urls:
+        year_match = re.search(r"_txt_(\d{4})\.zip$", url)
+        year = int(year_match.group(1)) if year_match else None
+        if year is not None:
+            missing_for_year = {
+                commodity for commodity in CFTC_CODE_BY_COMMODITY
+                if (commodity, year) not in existing_year_commodities
+            }
+            if not missing_for_year:
+                continue
+
+        try:
+            response = requests.get(url, timeout=timeout)
+            response.raise_for_status()
+            snapshot = parse_index_trades_historical_zip(response.content)
+
+            missing = snapshot.apply(
+                lambda row: (str(row["commodity"]), pd.Timestamp(row["report_date"]).strftime("%Y-%m-%d"))
+                not in existing_pairs,
+                axis=1,
+            )
+            if missing.any():
+                downloaded.append(snapshot.loc[missing])
+        except Exception as exc:
+            errors.append(f"{url.rsplit('/', 1)[-1]}: {exc}")
+
+    snapshot = pd.concat(downloaded, ignore_index=True) if downloaded else pd.DataFrame()
+    if snapshot.empty:
+        return {
+            "did_update": False,
+            "reason": None,
+            "path": str(path),
+            "rows": len(existing),
+            "archives_checked": len(urls),
+            "errors": errors,
+        }
+
+    combined = pd.concat([existing, snapshot], ignore_index=True)
+    combined["report_date"] = pd.to_datetime(combined["report_date"], errors="coerce")
+    combined = combined.dropna(subset=["report_date"])
+    combined = combined.drop_duplicates(subset=["commodity", "report_date"], keep="last")
+    combined = combined.sort_values(["commodity", "report_date"])
+    combined.to_parquet(path, index=False)
+
+    return {
+        "did_update": True,
+        "reason": None,
+        "path": str(path),
+        "rows": len(combined),
+        "added_rows": len(combined) - len(existing),
+        "archives_checked": len(urls),
         "errors": errors,
     }
