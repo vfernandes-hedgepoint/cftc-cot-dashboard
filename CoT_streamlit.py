@@ -54,17 +54,18 @@ def render_home():
         """
         **Sections**
 
-        - `Concentration`: Shows how concentrated long and short exposure is among the largest traders.
-        - `CONAB`: Tracks Brazilian cotton planting and harvest progress from CONAB bulletins.
-        - `Crop Progress & Condition`: Tracks USDA weekly planting, development, and crop-condition data.
-        - `Mato Grosso`: Tracks Brazil crop data from IMEA.
-        - `NDVI index`
-        - `Number of Traders`: Tracks how many traders are active on the long, short, and spread sides.
-        - `On-Call`: Focuses on cotton on-call activity, including unfixed sales and purchases.
-        - `Open Interest`: Explores open interest trends and seasonal patterns.
-        - `Position`: Displays long, short, spread, and net positioning by trader category.
-        - `Stocks & Use`: Tracks supply, demand, stocks, and use data.
-        - `Weather`
+        - **Concentration**: Shows how concentrated long and short positions are among the largest reportable traders.
+        - **CONAB**: Tracks Brazilian cotton planting and harvest progress using CONAB releases.
+        - **Crop Progress & Condition**: Displays USDA planting, development, crop-condition, and ginnings data.
+        - **International Trade**: Explores Brazilian cotton exports, including monthly shipments and marketing-year trends.
+        - **Mato Grosso**: Presents IMEA cotton planting, harvest, and farmer-selling indicators for Mato Grosso.
+        - **NDVI index**: Compares vegetation health over time across selected cotton-producing regions.
+        - **Number of Traders**: Tracks the number of reportable traders holding long, short, and spread positions.
+        - **On-Call**: Visualizes cotton on-call sales and purchases, including unfixed contract activity.
+        - **Open Interest**: Displays total futures and options open interest and its seasonal changes.
+        - **Position**: Shows long, short, spread, and net positions for Disaggregated and Commodity Index Supplement reports.
+        - **Stocks & Use**: Reviews cotton supply, demand, stocks, exports, and use estimates.
+        - **Weather**: Tracks precipitation, temperature, drought, soil moisture, and cotton-growing weather conditions.
         """
     )
 
