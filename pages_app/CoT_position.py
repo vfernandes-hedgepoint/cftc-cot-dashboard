@@ -692,26 +692,7 @@ def render_supplemental_position():
         key="supplemental_position_crop",
     )
 
-    if trader == "Index Trades":
-        crop = "All"
-        index_history = load_index_trades_history()
-        pos_df = build_index_trades_position_df(index_history, commodity)
-
-        if pos_df.empty:
-            st.warning("No live Index Trades data is available for the selected commodity.")
-            return
-
-        latest = pos_df.sort_values("report_date").iloc[-1]
-        snapshot = pd.DataFrame([{
-            "Report date": latest["report_date"].strftime("%Y-%m-%d"),
-            "Index Long": latest["long"],
-            "Index Short": latest["short"],
-            "Index Net": latest["net"],
-        }])
-        st.markdown("### <center>Latest Index Trades</center>", unsafe_allow_html=True)
-        st.dataframe(snapshot, hide_index=True)
-    else:
-        pos_df = build_supplemental_position_df(df, trader, crop)
+    pos_df = build_supplemental_position_df(df, trader, crop)
 
     st.subheader("Index Supplemental Position Visualized")
 
