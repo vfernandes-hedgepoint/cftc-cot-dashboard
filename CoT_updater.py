@@ -35,6 +35,16 @@ FILES = {
             "Wheat": "WHEAT-SRW - CHICAGO BOARD OF TRADE",
         },
     },
+    "CoT_Supplemental.xlsx": {
+        "dataset_id": "6dca-aqww",
+        "sheets": {
+            "Corn": "CORN - CHICAGO BOARD OF TRADE",
+            "Cotton": "COTTON NO. 2 - ICE FUTURES U.S.",
+            "Soybeans": "SOYBEANS - CHICAGO BOARD OF TRADE",
+            "SBO": "SOYBEAN OIL - CHICAGO BOARD OF TRADE",
+            "SBM": "SOYBEAN MEAL - CHICAGO BOARD OF TRADE",
+        },
+    },
 }
 
 # Sentinel (choose a stable sheet that always exists)
@@ -171,7 +181,26 @@ def run_update_check(data_dir: str | Path = ".", force: bool = False) -> dict:
     sentinel_local = local_last.date() if local_last is not None else None
     sentinel_cftc = cftc_last.date() if cftc_last is not None else None
 
-    if not force and local_last is not None and cftc_last is not None and local_last >= cftc_last:
+    supplemental_cfg = FILES["CoT_Supplemental.xlsx"]
+    supplemental_path = data_dir / "CoT_Supplemental.xlsx"
+    supplemental_market = supplemental_cfg["sheets"]["Cotton"]
+    supplemental_df_local = pd.read_excel(
+        supplemental_path,
+        sheet_name="Cotton",
+        engine="openpyxl",
+        usecols=[DATE_COL],
+    )
+    supplemental_local_last = _latest_date_in_df(supplemental_df_local)
+    supplemental_cftc_last = _fetch_latest_cftc_date(supplemental_market, supplemental_cfg["dataset_id"])
+
+    disaggregated_current = local_last is not None and cftc_last is not None and local_last >= cftc_last
+    supplemental_current = (
+        supplemental_local_last is not None
+        and supplemental_cftc_last is not None
+        and supplemental_local_last >= supplemental_cftc_last
+    )
+
+    if not force and disaggregated_current and supplemental_current:
         return {
             "did_update": False,
             "sentinel_local": sentinel_local,

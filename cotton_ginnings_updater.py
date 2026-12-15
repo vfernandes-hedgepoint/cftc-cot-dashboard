@@ -22,6 +22,12 @@ SERIES = {
     "Pima": "COTTON, PIMA - GINNED BALES, MEASURED IN RUNNING BALES",
 }
 
+GINNING_RELEASE_PERIOD_ORDER = (
+    "FIRST OF AUG", "MID AUG", "FIRST OF SEP", "MID SEP", "FIRST OF OCT", "MID OCT",
+    "FIRST OF NOV", "MID NOV", "FIRST OF DEC", "MID DEC", "FIRST OF JAN",
+    "MID JAN", "FIRST OF FEB", "FIRST OF MAR", "FIRST OF MAY", "MAY",
+)
+
 
 def get_api_key(api_key: str | None = None) -> str | None:
     if api_key:
@@ -282,3 +288,11 @@ def fixture_ginnings() -> pd.DataFrame:
                 "load_time": "fixture", "is_withheld": False,
             })
     return align_to_crop_year(pd.DataFrame(rows))
+
+
+def release_period_index(reference_period: str) -> int:
+    period = str(reference_period).upper().strip()
+    try:
+        return GINNING_RELEASE_PERIOD_ORDER.index(period) + 1
+    except ValueError:
+        return 100

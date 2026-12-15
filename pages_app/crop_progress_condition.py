@@ -12,11 +12,13 @@ import streamlit as st
 
 from cotton_ginnings_updater import (
     DATA_FILENAME,
+    GINNING_RELEASE_PERIOD_ORDER,
     align_to_crop_year,
     fixture_ginnings,
     get_api_key,
     load_ginnings,
     refresh_ginnings,
+    release_period_index,
 )
 from usda_crop_progress_condition_updater import fetch_crop_progress_condition_history
 
@@ -722,36 +724,76 @@ def build_ginnings_chart(df: pd.DataFrame, series_name: str, selected_release: p
     current_crop_year = int(selected_release.year if selected_release.month >= 8 else selected_release.year - 1)
     historical_years = list(range(current_crop_year - 20, current_crop_year))
     series = align_to_crop_year(series)
+    series["release_period_index"] = series["reference_period_desc"].map(release_period_index)
 
     fig = go.Figure()
     for crop_year in historical_years:
-        year_df = series[series["crop_year"] == crop_year].sort_values("crop_year_day")
+        year_df = (
+            series[series["crop_year"] == crop_year]
+            .dropna(subset=["value", "release_period_index"])
+            .sort_values(["release_period_index", "release_date"])
+            .drop_duplicates(subset=["reference_period_desc"], keep="last")
+            .copy()
+        )
         if year_df.empty:
             continue
         fig.add_trace(go.Scatter(
-            x=year_df["crop_year_day"], y=year_df["value"], mode="lines",
-            name=str(crop_year), line=dict(width=1.5, color="#9ca3af"), opacity=0.65,
-            customdata=[[pd.Timestamp(d).strftime("%Y-%m-%d")] for d in year_df["release_date"]],
-            hovertemplate="%{fullData.name}<br>Crop year day %{x}<br>%{y:,.0f} running bales<br>%{customdata}<extra></extra>",
+            x=year_df["release_period_index"],
+            y=year_df["value"],
+            mode="lines",
+            name=str(crop_year),
+            line=dict(width=1.5, color="#9ca3af"),
+            opacity=0.65,
+            customdata=[
+                [row["reference_period_desc"], pd.Timestamp(row["release_date"]).strftime("%Y-%m-%d")]
+                for _, row in year_df.iterrows()
+            ],
+            hovertemplate=(
+                "%{fullData.name}<br>%{customdata[0]}<br>"
+                "%{y:,.0f} running bales<br>%{customdata[1]}<extra></extra>"
+            ),
         ))
 
-    current = series[
-        (series["crop_year"] == current_crop_year)
-        & (series["release_date"] <= selected_release)
-    ].sort_values("crop_year_day")
+    current = (
+        series[
+            (series["crop_year"] == current_crop_year)
+            & (series["release_date"] <= selected_release)
+        ]
+        .dropna(subset=["value", "release_period_index"])
+        .sort_values(["release_period_index", "release_date"])
+        .drop_duplicates(subset=["reference_period_desc"], keep="last")
+        .copy()
+    )
     if not current.empty:
         fig.add_trace(go.Scatter(
-            x=current["crop_year_day"], y=current["value"], mode="lines+markers",
-            name=f"{current_crop_year} current", line=dict(width=3.5, color="#15803d"),
-            customdata=[[pd.Timestamp(d).strftime("%Y-%m-%d")] for d in current["release_date"]],
-            hovertemplate=f"%{{fullData.name}}<br>Crop year day %{{x}}<br>%{{y:,.0f}} running bales<br>%{{customdata}}<extra></extra>",
+            x=current["release_period_index"],
+            y=current["value"],
+            mode="lines+markers",
+            name=f"{current_crop_year} current",
+            line=dict(width=3.5, color="#15803d"),
+            customdata=[
+                [row["reference_period_desc"], pd.Timestamp(row["release_date"]).strftime("%Y-%m-%d")]
+                for _, row in current.iterrows()
+            ],
+            hovertemplate=(
+                "%{fullData.name}<br>%{customdata[0]}<br>"
+                "%{y:,.0f} running bales<br>%{customdata[1]}<extra></extra>"
+            ),
         ))
 
     fig.update_layout(
         title="", height=430,
-        hovermode="x unified", legend=dict(orientation="h", yanchor="bottom", y=1.02),
+        hovermode="closest", legend=dict(orientation="h", yanchor="bottom", y=1.02),
         paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=64, b=8),
-        xaxis=dict(title="Days after August 1", showgrid=True, gridcolor="#d9d9d9"),
+        xaxis=dict(
+            title="NASS release period",
+            tickmode="array",
+            tickvals=list(range(1, len(GINNING_RELEASE_PERIOD_ORDER) + 1)),
+            ticktext=["Aug 1", "Aug mid", "Sep 1", "Sep mid", "Oct 1", "Oct mid", "Nov 1", "Nov mid", "Dec 1", "Dec mid", "Jan 1", "Jan mid", "Feb 1", "Mar 1", "May 1", "May"],
+            range=[1, len(GINNING_RELEASE_PERIOD_ORDER)],
+            showgrid=True,
+            gridcolor="#d9d9d9",
+        ),
         yaxis=dict(title="Running bales ginned", showgrid=True, gridcolor="#d9d9d9", tickformat=",.0f"),
     )
     return fig

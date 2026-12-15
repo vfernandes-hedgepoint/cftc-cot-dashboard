@@ -27,6 +27,17 @@ CROP_SUFFIX = {
     "Other": "_other"
 }
 
+SUPPLEMENTAL_COMMODITY_SHEETS = {
+    "Corn": "Corn",
+    "Cotton": "Cotton",
+    "Soybeans": "Soybeans",
+    "SBM": "SBM",
+    "SBO": "SBO",
+}
+
+SUPPLEMENTAL_TRADERS = ["Noncommercial", "Commercial", "Nonreportable"]
+
+
 def resolve_position_columns(df, trader, crop):
     cols = set(df.columns)
 
@@ -117,6 +128,25 @@ def load_commodity_df(commodity, futs_only=True):
     return df
 
 
+@st.cache_data
+def _load_supplemental_commodity_df_cached(commodity: str, modified_time_ns: int) -> pd.DataFrame:
+    del modified_time_ns
+    path = Path("CoT_Supplemental.xlsx")
+    sheet = SUPPLEMENTAL_COMMODITY_SHEETS[commodity]
+    df = pd.read_excel(path, sheet_name=sheet)
+    df["report_date"] = pd.to_datetime(df["report_date_as_yyyy_mm_dd"], errors="coerce")
+    df = df.dropna(subset=["report_date"]).copy()
+    df = df.sort_values("report_date").drop_duplicates("report_date", keep="last")
+    return df
+
+
+def load_supplemental_commodity_df(commodity: str) -> pd.DataFrame:
+    path = Path("CoT_Supplemental.xlsx")
+    if not path.exists():
+        return pd.DataFrame()
+    return _load_supplemental_commodity_df_cached(commodity, path.stat().st_mtime_ns)
+
+
 def build_position_df(df, long_col, short_col, spread_col):
     out = df.copy()
 
@@ -145,6 +175,118 @@ def build_position_df(df, long_col, short_col, spread_col):
     out["week_of_year"] = ((out["report_date"].dt.dayofyear - 1) // 7) + 1
 
     return out[["report_date", "year", "week_of_year", "long", "short", "spread", "net"]].sort_values("report_date")
+
+
+def build_supplemental_position_df(df: pd.DataFrame, trader: str, crop: str) -> pd.DataFrame:
+    long_col, short_col, spread_col = resolve_supplemental_columns(df, trader, crop)
+    if long_col is None or short_col is None:
+        return pd.DataFrame(columns=["report_date", "year", "week_of_year", "long", "short", "spread", "net"])
+
+    out = df.copy()
+    out["year"] = out["report_date"].dt.year
+    out["week_of_year"] = ((out["report_date"].dt.dayofyear - 1) // 7) + 1
+
+    def clean_numeric(series: pd.Series) -> pd.Series:
+        return pd.to_numeric(
+            series.astype(str).str.replace(",", "", regex=False).str.strip().replace({"": None, "nan": None, "None": None}),
+            errors="coerce",
+        )
+
+    out["long"] = clean_numeric(out[long_col])
+    out["short"] = clean_numeric(out[short_col])
+    out["spread"] = clean_numeric(out[spread_col]) if spread_col is not None and spread_col in out.columns else pd.NA
+    out["net"] = out["long"] - out["short"]
+    return out[["report_date", "year", "week_of_year", "long", "short", "spread", "net"]].sort_values("report_date")
+
+
+def resolve_supplemental_columns(df: pd.DataFrame, trader: str, crop: str) -> tuple[str | None, str | None, str | None]:
+    cols = set(df.columns)
+
+    if trader == "Noncommercial":
+        if crop == "All":
+            long_col = next((c for c in ["noncomm_positions_long_all"] if c in cols), None)
+            short_col = next((c for c in ["noncomm_positions_short_all"] if c in cols), None)
+            spread_col = next((c for c in ["noncomm_positions_spread_all", "noncomm_postions_spread_all"] if c in cols), None)
+        elif crop == "Old":
+            long_col = next((c for c in ["noncomm_positions_long_old"] if c in cols), None)
+            short_col = next((c for c in ["noncomm_positions_short_old"] if c in cols), None)
+            spread_col = next((c for c in ["noncomm_positions_spread"] if c in cols), None)
+        else:
+            long_col = next((c for c in ["noncomm_positions_long_other"] if c in cols), None)
+            short_col = next((c for c in ["noncomm_positions_short_other"] if c in cols), None)
+            spread_col = next((c for c in ["noncomm_positions_spread_1", "noncomm_positions_spread_other"] if c in cols), None)
+    elif trader == "Commercial":
+        if crop == "All":
+            long_col = next((c for c in ["comm_positions_long_all"] if c in cols), None)
+            short_col = next((c for c in ["comm_positions_short_all"] if c in cols), None)
+        elif crop == "Old":
+            long_col = next((c for c in ["comm_positions_long_old"] if c in cols), None)
+            short_col = next((c for c in ["comm_positions_short_old"] if c in cols), None)
+        else:
+            long_col = next((c for c in ["comm_positions_long_other"] if c in cols), None)
+            short_col = next((c for c in ["comm_positions_short_other"] if c in cols), None)
+        spread_col = None
+    else:
+        if crop == "All":
+            long_col = next((c for c in ["nonrept_positions_long_all"] if c in cols), None)
+            short_col = next((c for c in ["nonrept_positions_short_all"] if c in cols), None)
+        elif crop == "Old":
+            long_col = next((c for c in ["nonrept_positions_long_old"] if c in cols), None)
+            short_col = next((c for c in ["nonrept_positions_short_old"] if c in cols), None)
+        else:
+            long_col = next((c for c in ["nonrept_positions_long_other"] if c in cols), None)
+            short_col = next((c for c in ["nonrept_positions_short_other"] if c in cols), None)
+        spread_col = None
+
+    return long_col, short_col, spread_col
+
+
+def build_net_table(df, crop):
+    trader_list = ["PMPU", "Swap Dealer", "Managed Money", "Other", "Non-Reportables"]
+
+    out = None
+
+    for trader in trader_list:
+
+        long_col, short_col, _ = resolve_position_columns(df, trader, crop)
+
+        if long_col is None or short_col is None:
+            continue
+
+        tmp = df.copy()
+
+        tmp["date"] = pd.to_datetime(tmp["report_date_as_yyyy_mm_dd"], errors="coerce")
+
+        long_vals = pd.to_numeric(tmp[long_col], errors="coerce")
+        short_vals = pd.to_numeric(tmp[short_col], errors="coerce")
+
+        tmp[trader] = long_vals - short_vals
+
+        tmp = tmp[["date", trader]]
+
+        if out is None:
+            out = tmp
+        else:
+            out = out.merge(tmp, on="date", how="outer")
+
+    return out.sort_values("date")
+
+
+def build_supplemental_net_table(df: pd.DataFrame, crop: str) -> pd.DataFrame:
+    out = None
+    for trader in SUPPLEMENTAL_TRADERS:
+        long_col, short_col, _ = resolve_supplemental_columns(df, trader, crop)
+        if long_col is None or short_col is None:
+            continue
+
+        tmp = df[["report_date", long_col, short_col]].copy()
+        tmp[trader] = pd.to_numeric(tmp[long_col], errors="coerce") - pd.to_numeric(tmp[short_col], errors="coerce")
+        tmp = tmp[["report_date", trader]].rename(columns={"report_date": "date"})
+        out = tmp if out is None else out.merge(tmp, on="date", how="outer")
+
+    if out is None:
+        return pd.DataFrame(columns=["date"])
+    return out.sort_values("date")
 
 
 def get_available_years(pos_df):
@@ -192,44 +334,21 @@ def filter_years(pos_df, selected_years):
     return pos_df[pos_df["year"].isin(selected_years)].copy()
 
 
-def build_net_table(df, crop):
-    trader_list = ["PMPU", "Swap Dealer", "Managed Money", "Other", "Non-Reportables"]
-
-    out = None
-
-    for trader in trader_list:
-
-        long_col, short_col, _ = resolve_position_columns(df, trader, crop)
-
-        if long_col is None or short_col is None:
-            continue
-
-        tmp = df.copy()
-
-        tmp["date"] = pd.to_datetime(tmp["report_date_as_yyyy_mm_dd"], errors="coerce")
-
-        long_vals = pd.to_numeric(tmp[long_col], errors="coerce")
-        short_vals = pd.to_numeric(tmp[short_col], errors="coerce")
-
-        tmp[trader] = long_vals - short_vals
-
-        tmp = tmp[["date", trader]]
-
-        if out is None:
-            out = tmp
-        else:
-            out = out.merge(tmp, on="date", how="outer")
-
-    return out.sort_values("date")
-
-
-
-
 def render_position():
-    
     st.header("CFTC Positions")
 
-    # ---- TOP: commodity + report type ----
+    report_family = st.radio(
+        "Report Family",
+        ["Disaggregated", "Index Supplemental"],
+        horizontal=True,
+        key="position_report_family",
+    )
+
+    if report_family == "Index Supplemental":
+        render_supplemental_position()
+        return
+
+    # ---- Existing Disaggregated flow: unchanged ----
     commodity = st.selectbox(
         "Commodity",
         list(COMMODITY_SHEETS.keys()),
@@ -516,3 +635,135 @@ def get_combined_range(plot_df, cols):
         pad = (vmax - vmin) * 0.08
 
     return [vmin - pad, vmax + pad]
+
+def render_supplemental_position():
+    st.write("The Index Supplemental report separates reportable positions into Commercial, Noncommercial, and Nonreportable categories. It is independent from the existing Disaggregated reports.")
+
+    commodity = st.selectbox(
+        "Commodity",
+        list(SUPPLEMENTAL_COMMODITY_SHEETS.keys()),
+        key="supplemental_position_commodity",
+    )
+
+    df = _load_supplemental_commodity_df_cached(commodity)
+    if df.empty:
+        st.warning("No Index Supplemental data is available for the selected commodity.")
+        return
+
+    net_table = build_supplemental_net_table(df, crop="All")
+    st.markdown("### <center>Net Supplemental Positions by Trader Type</center>", unsafe_allow_html=True)
+
+    display_df = net_table.sort_values("date", ascending=False).copy()
+    display_df["date"] = display_df["date"].dt.strftime("%Y-%m-%d")
+    num_cols = display_df.columns.drop("date")
+    display_df[num_cols] = display_df[num_cols].apply(
+        lambda col: col.map(lambda x: f"{int(x):,}" if pd.notnull(x) else "")
+    )
+
+    left, center, right = st.columns([1, 3, 1])
+    with center:
+        st.dataframe(display_df, height=200)
+
+    control_col1, control_col2 = st.columns(2)
+    trader = control_col1.selectbox(
+        "Trader Type",
+        SUPPLEMENTAL_TRADERS,
+        key="supplemental_position_trader",
+    )
+    crop = control_col2.selectbox(
+        "Crop Year",
+        ["All", "Old", "Other"],
+        key="supplemental_position_crop",
+    )
+
+    st.subheader("Index Supplemental Position Visualized")
+
+    pos_df = build_supplemental_position_df(df, trader, crop)
+    if pos_df.empty:
+        st.warning("No Index Supplemental position columns are available for this trader and crop selection.")
+        return
+
+    available_years = get_available_years(pos_df)
+    selected_years = st.multiselect(
+        "Years",
+        available_years,
+        default=available_years[-3:] if len(available_years) >= 3 else available_years,
+        key="supplemental_position_years",
+    )
+
+    check_col1, check_col2 = st.columns(2)
+    show_avg = check_col1.checkbox("5Y average", value=False, key="supplemental_position_show_avg")
+    show_band = check_col2.checkbox("5Y min/max", value=False, key="supplemental_position_show_band")
+
+    plot_df = filter_years(pos_df, selected_years)
+    if plot_df.empty:
+        st.info("Select at least one year to display Index Supplemental positions.")
+        return
+
+    net_band = build_reference_band(pos_df, "net") if (show_avg or show_band) else None
+    long_band = build_reference_band(pos_df, "long") if (show_avg or show_band) else None
+    short_band = build_reference_band(pos_df, "short") if (show_avg or show_band) else None
+    spread_band = build_reference_band(pos_df, "spread") if (show_avg or show_band) else None
+
+    color_map = get_year_color_map(selected_years)
+    long_short_range = get_combined_range(plot_df, ["long", "short"])
+
+    fig_net = plot_seasonal_series(
+        plot_df=plot_df,
+        selected_years=selected_years,
+        value_col="net",
+        title=f"{commodity} - {trader} Net Position",
+        show_avg=show_avg,
+        show_band=show_band,
+        ref_band=net_band,
+        color_map=color_map,
+        show_legend=True,
+    )
+    fig_long = plot_seasonal_series(
+        plot_df=plot_df,
+        selected_years=selected_years,
+        value_col="long",
+        title="Long Position",
+        show_avg=show_avg,
+        show_band=show_band,
+        ref_band=long_band,
+        color_map=color_map,
+        yaxis_range=long_short_range,
+        show_legend=False,
+    )
+    fig_short = plot_seasonal_series(
+        plot_df=plot_df,
+        selected_years=selected_years,
+        value_col="short",
+        title="Short Position",
+        show_avg=show_avg,
+        show_band=show_band,
+        ref_band=short_band,
+        color_map=color_map,
+        yaxis_range=long_short_range,
+        show_legend=False,
+    )
+
+    st.plotly_chart(fig_net, use_container_width=True)
+
+    chart_col1, chart_col2, chart_col3 = st.columns(3)
+    with chart_col1:
+        st.plotly_chart(fig_long, use_container_width=True)
+    with chart_col2:
+        st.plotly_chart(fig_short, use_container_width=True)
+    with chart_col3:
+        if plot_df["spread"].dropna().empty:
+            st.info("No spread data for this trader type.")
+        else:
+            fig_spread = plot_seasonal_series(
+                plot_df=plot_df,
+                selected_years=selected_years,
+                value_col="spread",
+                title="Spread Position",
+                show_avg=show_avg,
+                show_band=show_band,
+                ref_band=spread_band,
+                color_map=color_map,
+                show_legend=False,
+            )
+            st.plotly_chart(fig_spread, use_container_width=True)

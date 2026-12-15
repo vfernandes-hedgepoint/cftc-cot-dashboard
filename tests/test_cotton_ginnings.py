@@ -11,6 +11,7 @@ from cotton_ginnings_updater import (
     infer_release_date,
     parse_quickstats_rows,
     validate_ginnings,
+    release_period_index,
 )
 
 
@@ -35,6 +36,18 @@ class CottonGinningsDateTests(unittest.TestCase):
             infer_release_date(2026, "MID NOV", "2026-11-23 12:00:00"),
             pd.Timestamp("2026-11-23"),
         )
+
+    def test_release_period_index(self):
+        self.assertEqual(release_period_index("FIRST OF AUG"), 1)
+        self.assertEqual(release_period_index("MID AUG"), 2)
+        self.assertEqual(release_period_index("FIRST OF SEP"), 3)
+        self.assertEqual(release_period_index("MID SEP"), 4)
+        self.assertEqual(release_period_index("FIRST OF OCT"), 5)
+        self.assertEqual(release_period_index("MID OCT"), 6)
+        self.assertEqual(release_period_index("FIRST OF NOV"), 7)
+        self.assertEqual(release_period_index("MID NOV"), 8)
+        self.assertEqual(release_period_index("FIRST OF DEC"), 9)
+        self.assertEqual(release_period_index("MID DEC"), 10)
 
 
 class CottonGinningsParsingTests(unittest.TestCase):
