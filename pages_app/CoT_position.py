@@ -231,7 +231,7 @@ def resolve_supplemental_columns(df: pd.DataFrame, trader: str, crop: str) -> tu
             long_col = next((c for c in ["comm_positions_long_other"] if c in cols), None)
             short_col = next((c for c in ["comm_positions_short_other"] if c in cols), None)
         spread_col = None
-    else:
+    elif trader == "Nonreportable":
         if crop == "All":
             long_col = next((c for c in ["nonrept_positions_long_all"] if c in cols), None)
             short_col = next((c for c in ["nonrept_positions_short_all"] if c in cols), None)
@@ -242,6 +242,10 @@ def resolve_supplemental_columns(df: pd.DataFrame, trader: str, crop: str) -> tu
             long_col = next((c for c in ["nonrept_positions_long_other"] if c in cols), None)
             short_col = next((c for c in ["nonrept_positions_short_other"] if c in cols), None)
         spread_col = None
+
+    else:
+        # Index Trades must use its dedicated CFTC history, never Nonreportable columns.
+        return None, None, None
 
     return long_col, short_col, spread_col
 
@@ -653,7 +657,7 @@ def get_combined_range(plot_df, cols):
     return [vmin - pad, vmax + pad]
 
 def render_supplemental_position():
-    st.write("The Index Supplemental report separates reportable positions into Commercial, Noncommercial, and Nonreportable categories. It is independent from the existing Disaggregated reports.")
+    st.write("The Index Supplemental report separates Commercial, Noncommercial, Index Trades, and Nonreportable positions. It is independent from the existing Disaggregated reports.")
 
     commodity = st.selectbox(
         "Commodity",
@@ -688,11 +692,19 @@ def render_supplemental_position():
     )
     crop = control_col2.selectbox(
         "Crop Year",
-        ["All", "Old", "Other"],
+        ["All"] if trader == "Index Trades" else ["All", "Old", "Other"],
         key="supplemental_position_crop",
+        disabled=trader == "Index Trades",
     )
 
-    pos_df = build_supplemental_position_df(df, trader, crop)
+    if trader == "Index Trades":
+        index_history = load_index_trades_history()
+        pos_df = build_index_trades_position_df(index_history, commodity)
+        if pos_df.empty:
+            st.warning("No Index Trades history is available for the selected commodity.")
+            return
+    else:
+        pos_df = build_supplemental_position_df(df, trader, crop)
 
     st.subheader("Index Supplemental Position Visualized")
 
@@ -787,6 +799,8 @@ def load_index_trades_history() -> pd.DataFrame:
 
 
 def build_index_trades_position_df(df: pd.DataFrame, commodity: str) -> pd.DataFrame:
+    if df.empty:
+        return pd.DataFrame(columns=["report_date", "year", "week_of_year", "long", "short", "spread", "net"])
     out = df.copy()
     out["report_date"] = pd.to_datetime(out["report_date"], errors="coerce")
     out = out.dropna(subset=["report_date"])

@@ -1,8 +1,11 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
+import streamlit as st
+from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -16,6 +19,17 @@ from CoT_updater import FILES
 
 
 class SupplementalColumnResolverTests(unittest.TestCase):
+    def test_index_trades_never_resolves_to_nonreportable_columns(self):
+        df = pd.DataFrame(columns=[
+            "nonrept_positions_long_all", "nonrept_positions_short_all",
+        ])
+        for crop in ["All", "Old", "Other"]:
+            with self.subTest(crop=crop):
+                self.assertEqual(
+                    resolve_supplemental_columns(df, "Index Trades", crop),
+                    (None, None, None),
+                )
+
     def test_all_columns_include_known_spread_typo(self):
         df = pd.DataFrame(columns=[
             "noncomm_positions_long_all",
@@ -106,6 +120,74 @@ class IndexTradesNetTableTests(unittest.TestCase):
         })
         table = build_supplemental_net_table(df, "All", commodity="Cotton")
         self.assertIn("Index Trades", table.columns)
+
+
+class IndexTradesChartTests(unittest.TestCase):
+    def test_index_charts_and_reference_bands_use_index_history(self):
+        dates = pd.to_datetime(["2025-12-09", "2026-12-08"])
+        workbook = pd.DataFrame({
+            "report_date": dates,
+            "noncomm_positions_long_all": [100, 120],
+            "noncomm_positions_short_all": [40, 50],
+            "comm_positions_long_all": [200, 220],
+            "comm_positions_short_all": [150, 160],
+            "nonrept_positions_long_all": [17000, 17457],
+            "nonrept_positions_short_all": [8000, 8520],
+            "nonrept_positions_long_old": [16000, 16457],
+            "nonrept_positions_short_old": [7000, 7520],
+        })
+        history = pd.DataFrame({
+            "commodity": ["Cotton", "Cotton"],
+            "report_date": dates,
+            "index_long": [87000, 85882],
+            "index_short": [33000, 11008],
+            "index_net": [54000, 74874],
+        })
+        module = "pages_app.CoT_position"
+        app = AppTest.from_string(
+            "from pages_app.CoT_position import render_supplemental_position\n"
+            "render_supplemental_position()"
+        )
+        app.session_state["supplemental_position_commodity"] = "Cotton"
+        app.session_state["supplemental_position_trader"] = "Index Trades"
+        app.session_state["supplemental_position_show_avg"] = True
+        app.session_state["supplemental_position_show_band"] = True
+        with (
+            patch(f"{module}.load_supplemental_commodity_df", return_value=workbook),
+            patch(f"{module}.load_index_trades_history", return_value=history),
+            patch(f"{module}.st.plotly_chart", wraps=st.plotly_chart) as charts,
+        ):
+            app.run(timeout=15)
+            self.assertEqual(len(app.exception), 0)
+            self.assertEqual(charts.call_count, 3)
+            for call, expected, historical in zip(
+                charts.call_args_list, [74874, 85882, 11008], [54000, 87000, 33000]
+            ):
+                figure = call.args[0]
+                traces = {trace.name: trace for trace in figure.data}
+                self.assertEqual(list(traces["2026"].y), [expected])
+                self.assertEqual(list(traces["5Y Avg"].y), [historical])
+                self.assertEqual(list(traces["5Y Min/Max"].y), [historical])
+            self.assertTrue(app.selectbox(key="supplemental_position_crop").disabled)
+            self.assertFalse(any("Latest Index Trades" in item.value for item in app.markdown))
+
+            # Switching trader types must also switch the source, not just the title.
+            app.selectbox(key="supplemental_position_trader").select("Nonreportable").run()
+            self.assertEqual(len(app.exception), 0)
+            nonreportable = charts.call_args_list[-3].args[0]
+            self.assertEqual(
+                list(next(trace for trace in nonreportable.data if trace.name == "2026").y),
+                [8937],
+            )
+            app.selectbox(key="supplemental_position_crop").select("Old").run()
+            app.selectbox(key="supplemental_position_trader").select("Index Trades").run()
+            self.assertEqual(len(app.exception), 0)
+            restored_index = charts.call_args_list[-3].args[0]
+            self.assertEqual(
+                list(next(trace for trace in restored_index.data if trace.name == "2026").y),
+                [74874],
+            )
+            self.assertEqual(app.selectbox(key="supplemental_position_crop").value, "All")
 
 
 class IndexTradesSnapshotTests(unittest.TestCase):
