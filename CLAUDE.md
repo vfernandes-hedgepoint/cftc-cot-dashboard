@@ -36,3 +36,27 @@ From the repository root:
 - App: `streamlit run CoT_streamlit.py`
 
 `.github/workflows/update-australia.yml` runs weekly and on manual dispatch. It dry-runs first, validates non-empty/schema/units/duplicate/revision-retention guards, then commits only the three Australia processed-data files. GitHub Actions needs the `COMTRADE_API_KEY` repository secret and permission for `GITHUB_TOKEN` to push to the default branch.
+
+## Step 2A: Australia footprint, observed weather and forecast
+
+The Australia page now also contains Map and Weather sections. Keep all UI store-only. The current implemented source choices and limitations are:
+
+- **Footprint:** ABARES Catchment Scale Land Use of Australia – Commodities – Update December 2023 (CC BY 4.0), DOI 10.25814/zfjz-jt75 and metadata/download links from https://www.agriculture.gov.au/abares/aclump/land-use/catchment-scale-land-use-and-commodities-update-2023. The cotton commodity ZIP is 44.5 MB and the data is vector/commodity mapping. The intended cotton classes are ALUM 3.3.6 (dryland cotton) and 4.3.6 (irrigated cotton); exact field names must be confirmed from the downloaded data dictionary. This module currently does not claim exact planted cotton area until the commodity file is successfully inspected. Valley assignment uses the BoM Australian Hydrological Geospatial Fabric, CC BY 4.0, for catchment/basin boundaries: https://www.bom.gov.au/water/geofabric/download.shtml.
+- **Observed rainfall and temperature:** NASA POWER Daily AG, parameters `PRECTOTCORR`, `T2M_MAX`, `T2M_MIN`, from 2016 to present in this implementation. This is a 0.5° × 0.625° native source with daily point/regional API access. Use requires project acknowledgment and data-access citation: https://power.larc.nasa.gov/docs/referencing/. No API key is required. CHIRPS v3 was considered but daily CHIRPS is a derived within-pentad disaggregation product, not independent daily observations, and 15–20 MB COG files make a 10-year local backfill impractical. BoM AGCD was rejected for this workflow because its daily gridded product is not a confirmed free, machine-readable commercial-automation distribution.
+- **Rainfall forecast:** ECMWF Open Data, IFS total precipitation, CC BY 4.0, 7-day accumulated forecast, client with TLS verification always enabled. Data is public/open but commercial lower-latency or tailored products require ECMWF's commercial service agreement. Source: https://www.ecmwf.int/en/forecasts/accessing-forecasts/licences-available.
+- **Rejected sources:** Open-Meteo was not used because its free API is restricted for commercial use; CHIRPS is commercially usable but is unsuitable for independent daily-timing claims; BoM AGCD does not provide a verified free automated gridded daily API for this use case.
+
+The provisional footprint is stored at `data/processed/australia_cotton_footprint.geojson`, with `australia_cotton_footprint_areas.parquet`, `australia_cotton_grid_weights.parquet`, and metadata in `australia_cotton_footprint_metadata.json`. Observed weather is stored in `australia_weather_observed.parquet`; forecast in `australia_rainfall_forecast.parquet`; compact previews are under `data/processed/australia_rainfall_observed_*d_preview.parquet` and `australia_rainfall_forecast_preview.parquet`. Raw downloads remain under ignored `data/raw/australia/`.
+
+Commands:
+
+- Footprint: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.footprint`
+- Footprint dry-run: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.footprint --dry-run`
+- Observed weather: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.weather_observed`
+- Observed weather dry-run: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.weather_observed --dry-run`
+- Rainfall forecast: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.forecast`
+- Forecast dry-run: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.forecast --dry-run`
+- Map previews: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.map_previews`
+- Tests: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m unittest discover -s tests -v`
+
+GitHub Actions workflow: `.github/workflows/update-australia-weather.yml`, daily at 13:41 UTC, also available via workflow dispatch. It dry-runs all fetch stages first and refuses missing, invalid, duplicate, truncated or >5 MB weather outputs.

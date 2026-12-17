@@ -85,3 +85,18 @@ streamlit run CoT_streamlit.py
 ```
 
 Exports and source health are stored under `data/processed/`; raw API responses are ignored under `data/raw/australia/`. ABS's optional SITC-value connector was not added because its code mapping and automatic API access could not be verified. See [CLAUDE.md](CLAUDE.md) for schema, source limits/lag, credentials, and workflow details.
+
+## Australia weather and map
+
+The Australia section also includes Map and Weather sections. They read compact stored parquet/GeoJSON only; no page session starts a network call. Step 2A uses NASA POWER for observed daily rainfall and temperature, ECMWF Open Data for the 7-day rainfall forecast, and ABARES CLUM as the licensed footprint source. BoM Geofabric is the intended catchment boundary source.
+
+The current footprint release is an explicit provisional reference until the 44.5 MB ABARES commodity ZIP has been verified and exact cotton classes/areas are loaded. It does not claim that the displayed polygons are current planted cotton fields.
+
+```powershell
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.footprint
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.weather_observed
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.forecast
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.map_previews
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m unittest discover -s tests -v
+streamlit run CoT_streamlit.py
+```

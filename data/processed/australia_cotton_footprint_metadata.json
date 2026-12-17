@@ -1,0 +1,11 @@
+{
+  "source": "ABARES Catchment Scale Land Use of Australia 2023",
+  "licence": "Creative Commons Attribution 4.0 International",
+  "source_url": "https://www.agriculture.gov.au/abares/aclump/land-use/catchment-scale-land-use-and-commodities-update-2023",
+  "commodity_download_url": "https://www.agriculture.gov.au/sites/default/files/documents/CLUM_Commodities_2023.zip",
+  "image_service_url": "https://di-daa.img.arcgis.com/arcgis/rest/services/Land_and_vegetation/Catchment_Scale_Land_Use_Agricultural_Industries/ImageServer",
+  "status": "provisional_reference_only",
+  "caveat": "Cotton rotates; this map is a region reference and is not a claim of current planted cotton or exact CLUM commodity area.",
+  "boundary_source": "Bureau of Meteorology Geofabric is the intended catchment boundary source; it is CC BY 4.0.",
+  "exact_cotton_area_available": false
+}

@@ -1,0 +1,7 @@
+{
+  "end_date": "2026-12-17",
+  "observed_source": "No observed data",
+  "forecast_source": "No forecast data",
+  "footprint": "C:\\Users\\vfernandes\\Documents\\Projects\\cftc-cot-dashboard\\data\\processed\\australia_cotton_footprint.geojson",
+  "caveat": "Valley-point previews are compact representatives and do not claim exact CLUM commodity area coverage."
+}

@@ -1,0 +1,17 @@
+{
+  "records": [
+    {
+      "region": "Australia cotton belt",
+      "payload": {
+        "properties": {
+          "parameter": {
+            "PRECTOTCORR": {"20260801": 12.5, "20260802": 3.0},
+            "T2M_MAX": {"20260801": 31.2, "20260802": 30.8},
+            "T2M_MIN": {"20260801": 16.1, "20260802": 15.7}
+          }
+        }
+      }
+    }
+  ],
+  "fetched_at": "2026-12-17T00:00:00Z"
+}

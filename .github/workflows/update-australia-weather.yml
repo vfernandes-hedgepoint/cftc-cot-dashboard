@@ -1,0 +1,102 @@
+name: Update Australia weather
+
+on:
+  schedule:
+    - cron: "41 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: australia-cotton-weather
+  cancel-in-progress: false
+
+jobs:
+  update-australia-weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install weather dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libeccodes0
+          python -m pip install -r requirements.txt
+
+      - name: Dry-run footprint, weather and forecast
+        run: |
+          python -m australia.footprint --dry-run
+          python -m australia.weather_observed --dry-run
+          python -m australia.forecast --dry-run
+
+      - name: Refresh and validate Australia weather
+        run: |
+          python -m australia.footprint
+          python -m australia.weather_observed
+          python -m australia.forecast
+          python -m australia.map_previews
+
+      - name: Validate and summarize weather files
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import pandas as pd
+
+          required_files = [
+              Path("data/processed/australia_cotton_footprint.geojson"),
+              Path("data/processed/australia_cotton_footprint_areas.parquet"),
+              Path("data/processed/australia_cotton_grid_weights.parquet"),
+              Path("data/processed/australia_weather_observed.parquet"),
+              Path("data/processed/australia_rainfall_observed_7d_preview.parquet"),
+              Path("data/processed/australia_rainfall_observed_15d_preview.parquet"),
+          ]
+          missing = [str(path) for path in required_files if not path.exists()]
+          if missing:
+              raise RuntimeError("Missing Australia weather data files: " + ", ".join(missing))
+
+          weather = pd.read_parquet("data/processed/australia_weather_observed.parquet")
+          required = {"date", "series", "region", "value", "unit", "source", "published_at", "ingested_at"}
+          if weather.empty or not required.issubset(weather.columns):
+              raise RuntimeError("Refusing to commit empty or invalid Australia weather data.")
+          if weather[["date", "series", "region", "source", "published_at"]].duplicated().any():
+              raise RuntimeError("Refusing to commit duplicate Australia weather keys.")
+          if (pd.to_numeric(weather["value"], errors="coerce") < 0).any():
+              raise RuntimeError("Refusing to commit negative Australia weather values.")
+
+          for path in required_files:
+              if path.stat().st_size > 5 * 1024 * 1024:
+                  raise RuntimeError(f"Australia weather file exceeds 5 MB: {path}")
+
+          message = "Australia weather validated: " + ", ".join(
+              f"{path.name}={path.stat().st_size / 1024:.1f} KiB" for path in required_files
+          )
+          print(message)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(message + "\n")
+
+      - name: Commit updated Australia weather data only
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/australia_cotton_footprint.geojson data/processed/australia_cotton_footprint_areas.parquet data/processed/australia_cotton_grid_weights.parquet data/processed/australia_cotton_footprint_metadata.json data/processed/australia_weather_observed.parquet data/processed/australia_weather_observed_metadata.json data/processed/australia_rainfall_observed_7d_preview.parquet data/processed/australia_rainfall_observed_15d_preview.parquet data/processed/australia_rainfall_forecast.parquet data/processed/australia_rainfall_forecast_preview.parquet data/processed/australia_rainfall_forecast_metadata.json data/processed/australia_map_previews_metadata.json data/processed/australia_source_health.json
+          if git diff --cached --quiet; then
+            echo "No Australia weather changes to commit."
+          else
+            git commit -m "Update Australia cotton weather"
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          fi

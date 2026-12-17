@@ -16,3 +16,6 @@ yfinance
 rasterio
 xmltodict
 pyshp
+ecmwf-opendata
+xarray
+cfgrib

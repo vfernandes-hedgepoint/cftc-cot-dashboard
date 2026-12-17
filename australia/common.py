@@ -37,6 +37,10 @@ EXPECTED_UNITS = {
     "exports_volume_t": "tonnes",
     "exports_value_usd": "USD",
     "exports_value_aud_sitc": "AUD",
+    "rainfall_mm": "mm",
+    "tmax_c": "degC",
+    "tmin_c": "degC",
+    "forecast_rainfall_7d_mm": "mm",
 }
 
 

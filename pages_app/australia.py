@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from australia.common import (
@@ -20,6 +21,12 @@ from australia.common import (
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 PARTNER_REFERENCE_PATH = ROOT_DIR / "data" / "reference" / "australia_comtrade_partner_areas.json"
+WEATHER_PATH = ROOT_DIR / "data" / "processed" / "australia_weather_observed.parquet"
+FORECAST_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_forecast.parquet"
+FOOTPRINT_PATH = ROOT_DIR / "data" / "processed" / "australia_cotton_footprint.geojson"
+OBSERVED_7_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_observed_7d_preview.parquet"
+OBSERVED_15_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_observed_15d_preview.parquet"
+FORECAST_PREVIEW_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_forecast_preview.parquet"
 
 
 @st.cache_data(show_spinner=False)
@@ -351,7 +358,182 @@ def _render_exports_section() -> None:
     _render_source_health()
 
 
+def _load_weather_cached(path_str: str, modified_time_ns: int | None, file_size: int | None) -> pd.DataFrame:
+    del modified_time_ns, file_size
+    path = Path(path_str)
+    return pd.read_parquet(path) if path.exists() else pd.DataFrame(columns=OBSERVATION_COLUMNS)
+
+
+def _load_weather() -> pd.DataFrame:
+    stat = WEATHER_PATH.stat() if WEATHER_PATH.exists() else None
+    return _load_weather_cached(str(WEATHER_PATH), stat.st_mtime_ns if stat else None, stat.st_size if stat else None)
+
+
+@st.cache_data(show_spinner=False)
+def _load_preview_cached(path_str: str, modified_time_ns: int | None, file_size: int | None) -> pd.DataFrame:
+    del modified_time_ns, file_size
+    path = Path(path_str)
+    return pd.read_parquet(path) if path.exists() else pd.DataFrame()
+
+
+def _load_preview(path: Path) -> pd.DataFrame:
+    stat = path.stat() if path.exists() else None
+    return _load_preview_cached(str(path), stat.st_mtime_ns if stat else None, stat.st_size if stat else None)
+
+
+def _render_map_section() -> None:
+    st.subheader("Map")
+    if not FOOTPRINT_PATH.exists():
+        st.info("The Australian cotton footprint is not available yet. Run the footprint connector.")
+        return
+    try:
+        footprint = json.loads(FOOTPRINT_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        st.info("The Australian cotton footprint file could not be read.")
+        return
+
+    mode = st.radio("Rainfall layer", ["Off", "Last 7 days rain", "Last 15 days rain", "Next 7 days forecast rain"], horizontal=True)
+    preview = pd.DataFrame()
+    date_label = "No data date"
+    if mode == "Last 7 days rain":
+        preview = _load_preview(OBSERVED_7_PATH)
+        date_label = "Observed 7-day window"
+    elif mode == "Last 15 days rain":
+        preview = _load_preview(OBSERVED_15_PATH)
+        date_label = "Observed 15-day window"
+    elif mode == "Next 7 days forecast rain":
+        preview = _load_preview(FORECAST_PREVIEW_PATH)
+        date_label = "ECMWF 7-day forecast"
+
+    fig = go.Figure()
+    for feature in footprint.get("features", []):
+        polygon = feature.get("geometry", {}).get("coordinates", [])
+        if not polygon:
+            continue
+        ring = polygon[0]
+        lon = [point[0] for point in ring]
+        lat = [point[1] for point in ring]
+        name = feature.get("properties", {}).get("valley", "Cotton region")
+        fig.add_trace(go.Scattergeo(lon=lon, lat=lat, mode="lines", line=dict(color="#7a3e1d", width=1.2), name=name, hovertemplate=f"{name}<extra></extra>"))
+
+    if not preview.empty:
+        value_column = "rainfall_mm"
+        if value_column not in preview:
+            value_column = "value" if "value" in preview else None
+        if value_column:
+            hover = "Valley=%{customdata}<br>Value=%{z:.1f} mm"
+            custom = preview.get("valley", preview.get("region", preview.index.astype(str))).tolist()
+            fig.add_trace(go.Scattergeo(lon=preview["longitude"].tolist(), lat=preview["latitude"].tolist(), text=[f"{label}: {value:.1f} mm" for label, value in zip(custom, preview[value_column].tolist())], mode="markers", marker=dict(size=9, color=preview[value_column].tolist(), colorscale="Blues", cmin=0, colorbar=dict(title="mm")), name="Rainfall", hovertemplate="%{text}<extra></extra>"))
+
+    fig.update_layout(height=520, paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=36, b=8), geo=dict(scope="world", center=dict(lat=-28, lon=148), projection_scale=6.5, showcountries=True, showland=True, landcolor="#f8f7f4", bgcolor="#f4f2ed", lataxis=dict(range=[-45, -10]), lonaxis=dict(range=[112, 155])))
+    st.plotly_chart(fig)
+    st.caption(f"{date_label}. Cotton land-use region reference: not a claim of current planted cotton acreage.")
+
+
+def _crop_year_series(weather: pd.DataFrame, series: str, region: str) -> pd.DataFrame:
+    frame = weather[(weather["series"] == series) & (weather["region"] == region)].copy()
+    if frame.empty:
+        return pd.DataFrame()
+    frame["date"] = pd.to_datetime(frame["date"], errors="coerce")
+    frame["marketing_year"] = frame["date"].map(marketing_year)
+    frame["marketing_month"] = frame["date"].map(marketing_month)
+    frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
+    return frame.dropna(subset=["date", "value"])
+
+
+def _render_weather_chart(weather: pd.DataFrame, series: str, title: str, ylabel: str) -> None:
+    regions = sorted(weather["region"].dropna().astype(str).unique()) if not weather.empty else []
+    default = "Australia cotton belt" if "Australia cotton belt" in regions else (regions[0] if regions else None)
+    region = st.selectbox("Weather valley", regions, index=regions.index(default) if default in regions else 0, key=f"australia_weather_{series}") if regions else None
+    if region is None:
+        st.info("No stored Australia weather observations are available yet.")
+        return
+    frame = _crop_year_series(weather, series, region)
+    if frame.empty:
+        st.info(f"No {series} observations are available for {region}.")
+        return
+    latest_year = int(frame["marketing_year"].max())
+    available = frame[frame["marketing_year"] >= latest_year - 10]
+    if series == "rainfall_mm":
+        monthly = available.groupby(["marketing_year", "marketing_month"], as_index=False)["value"].sum()
+        monthly["metric"] = monthly.groupby("marketing_year")["value"].cumsum()
+    else:
+        monthly = available.groupby(["marketing_year", "marketing_month"], as_index=False)["value"].mean()
+        monthly["metric"] = monthly["value"]
+    month_labels = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"]
+    monthly["month"] = monthly["marketing_month"].map(dict(enumerate(month_labels, start=1)))
+
+    years = sorted(monthly["marketing_year"].dropna().unique())
+    comparison_years = [year for year in years if year < latest_year][-10:]
+    range_df = monthly[monthly["marketing_year"].isin(comparison_years)].groupby("month", as_index=False)["metric"].agg(["min", "max", "mean"]).reset_index()
+    range_df["month_order"] = range_df["month"].map({name: index for index, name in enumerate(month_labels, start=1)})
+    range_df = range_df.sort_values("month_order")
+
+    fig = px.line(monthly[monthly["marketing_year"] == latest_year], x="month", y="metric", title=title, category_orders={"month": month_labels}, labels={"month": "", "metric": ylabel})
+    fig.update_traces(line=dict(color="#d97706", width=3), name="Current season")
+    fig.add_traces([
+        go.Scatter(x=range_df["month"], y=range_df["max"], mode="lines", line=dict(width=0), showlegend=False),
+        go.Scatter(x=range_df["month"], y=range_df["min"], mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(37,99,235,0.12)", name="10-year range"),
+        go.Scatter(x=range_df["month"], y=range_df["mean"], mode="lines", line=dict(color="#2563eb", width=2, dash="dot"), name="10-year average"),
+    ])
+    prior = monthly[monthly["marketing_year"] == latest_year - 1]
+    if not prior.empty:
+        fig.add_trace(go.Scatter(x=prior["month"], y=prior["metric"], mode="lines", line=dict(color="#9ca3af", width=1.5, dash="dot"), name="Prior season"))
+    fig.update_layout(height=420, paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=56, b=8), legend_title="")
+    st.plotly_chart(fig)
+
+    current = monthly[monthly["marketing_year"] == latest_year]
+    average = range_df["mean"]
+    if not current.empty:
+        current_value = float(current["metric"].iloc[-1])
+        avg_value = float(average.iloc[min(len(average)-1, len(current)-1)]) if len(average) else None
+        if avg_value:
+            if series == "rainfall_mm":
+                summary = f"Current season is {(current_value / avg_value - 1) * 100:+.1f}% vs the 10-year average through the same month."
+            else:
+                summary = f"Current latest reading is {current_value - avg_value:+.1f} °C vs the 10-year average through the same month."
+            st.caption(summary)
+
+
+def _render_weather_section() -> None:
+    st.header("Weather")
+    weather = _load_weather()
+    if weather.empty:
+        st.info("No stored Australia observed-weather data is available yet. Run the weather workflow or connector.")
+        return
+    weather = weather.copy()
+    weather["date"] = pd.to_datetime(weather["date"], errors="coerce")
+    weather["value"] = pd.to_numeric(weather["value"], errors="coerce")
+    st.subheader("Rainfall")
+    _render_weather_chart(weather, "rainfall_mm", "Australian Cotton Belt Cumulative Rainfall", "Cumulative mm")
+    st.subheader("Temperature")
+    weather_temp = weather[weather["series"].isin(["tmax_c", "tmin_c"])].copy()
+    if weather_temp.empty:
+        st.info("No stored temperature observations are available.")
+    else:
+        temp = weather_temp.copy()
+        temp["series"] = temp["series"].map({"tmax_c": "tmax_c", "tmin_c": "tmin_c"})
+        regions = sorted(temp["region"].dropna().astype(str).unique())
+        default = "Australia cotton belt" if "Australia cotton belt" in regions else (regions[0] if regions else None)
+        region = st.selectbox("Temperature valley", regions, index=regions.index(default) if default in regions else 0, key="australia_weather_temp_valley") if regions else None
+        if region:
+            temp = temp[temp["region"] == region].copy()
+            temp["date"] = pd.to_datetime(temp["date"], errors="coerce")
+            temp["marketing_year"] = temp["date"].map(marketing_year)
+            temp["marketing_month"] = temp["date"].map(marketing_month)
+            latest_year = int(temp["marketing_year"].max())
+            temp = temp[temp["marketing_year"] >= latest_year - 10]
+            monthly = temp.groupby(["marketing_year", "marketing_month", "series"], as_index=False)["value"].mean()
+            month_labels = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"]
+            monthly["month"] = monthly["marketing_month"].map(dict(enumerate(month_labels, start=1)))
+            fig = px.line(monthly[monthly["marketing_year"] == latest_year], x="month", y="value", color="series", title="Current-season daily temperature mean", category_orders={"month": month_labels}, labels={"month": "", "value": "°C", "series": "Series"})
+            fig.update_layout(height=420, paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=56, b=8))
+            st.plotly_chart(fig)
+
+
 def render_australia() -> None:
     """Render Australia's monitor; future sections can be added independently."""
     st.header("Australia")
     _render_exports_section()
+    _render_map_section()
+    _render_weather_section()
