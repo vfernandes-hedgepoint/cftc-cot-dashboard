@@ -1,0 +1,13 @@
+{
+  "description": "Selected real response records from authenticated Comtrade HS 5201, October 2026; World, Bangladesh and China only. Other destinations are omitted.",
+  "fetched_at": "2026-12-16T00:00:00Z",
+  "published_at_by_period": {"202610": "2026-12-03T00:00:00Z"},
+  "data": [
+    {"period":"202610","reporterCode":36,"partnerCode":0,"partnerDesc":null,"partner2Code":0,"motCode":0,"customsCode":"C00","mosCode":"0","classificationCode":"H6","cmdCode":"5201","flowCode":"X","isAggregate":true,"netWgt":99557510.65,"primaryValue":194110894.691},
+    {"period":"202610","reporterCode":36,"partnerCode":0,"partnerDesc":null,"partner2Code":0,"motCode":9000,"customsCode":"C00","mosCode":"0","classificationCode":"H6","cmdCode":"5201","flowCode":"X","isAggregate":true,"netWgt":99557510.65,"primaryValue":194110894.691},
+    {"period":"202610","reporterCode":36,"partnerCode":50,"partnerDesc":null,"partner2Code":0,"motCode":0,"customsCode":"C00","mosCode":"0","classificationCode":"H6","cmdCode":"5201","flowCode":"X","isAggregate":true,"netWgt":18218027.74,"primaryValue":36452102.085},
+    {"period":"202610","reporterCode":36,"partnerCode":50,"partnerDesc":null,"partner2Code":0,"motCode":9000,"customsCode":"C00","mosCode":"0","classificationCode":"H6","cmdCode":"5201","flowCode":"X","isAggregate":true,"netWgt":18218027.74,"primaryValue":36452102.085},
+    {"period":"202610","reporterCode":36,"partnerCode":156,"partnerDesc":null,"partner2Code":0,"motCode":0,"customsCode":"C00","mosCode":"0","classificationCode":"H6","cmdCode":"5201","flowCode":"X","isAggregate":true,"netWgt":25523391.82,"primaryValue":51094450.591},
+    {"period":"202610","reporterCode":36,"partnerCode":156,"partnerDesc":null,"partner2Code":0,"motCode":9000,"customsCode":"C00","mosCode":"0","classificationCode":"H6","cmdCode":"5201","flowCode":"X","isAggregate":true,"netWgt":25523391.82,"primaryValue":51094450.591}
+  ]
+}

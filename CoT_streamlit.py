@@ -38,6 +38,7 @@ from pages_app.mato_grosso import render_mato_grosso
 from pages_app.stocks_use import render_stocks_use
 from pages_app.ndvi_index import render_ndvi_index
 from pages_app.international_trade import render_international_trade
+from pages_app.australia import render_australia
 
 
 def render_home():
@@ -54,6 +55,7 @@ def render_home():
         """
         **Sections**
 
+        - **Australia**: Tracks Australian raw cotton exports by destination, with more monitor sections to be added over time.
         - **Concentration**: Shows how concentrated long and short positions are among the largest reportable traders.
         - **CONAB**: Tracks Brazilian cotton planting and harvest progress using CONAB releases.
         - **Crop Progress & Condition**: Displays USDA planting, development, crop-condition, and ginnings data.
@@ -159,6 +161,7 @@ page = st.sidebar.radio(
     "Select section",
     [
         "Home",
+        "Australia",
         "Concentration",
         "CONAB",
         "Crop Progress & Condition",
@@ -179,6 +182,8 @@ page = st.sidebar.radio(
 # ------------------------------------------------
 if page == "Home":
     render_home()
+elif page == "Australia":
+    render_australia()
 elif page == "Position":
     render_position()
 elif page == "Open Interest":

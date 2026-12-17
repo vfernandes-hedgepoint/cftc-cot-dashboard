@@ -70,3 +70,18 @@ CFTC-derived datasets are refreshed by GitHub Actions rather than by the Streaml
 - `update-cot-index-trades.yml`: Supplemental HTML Index Trades parquet.
 
 The app loads the saved workbook/parquet files and does not run CFTC network update checks when a session starts. Manual workflow runs are available from the repository's Actions tab.
+
+## Australia monitor
+
+The **Australia** section currently charts Australian monthly raw cotton exports (HS 5201) by destination using UN Comtrade. Its page reads only locally stored parquet; a weekly GitHub Actions workflow refreshes data. The package is organized to add future Australian calendar, map, weather/crop, and production sections without adding network calls to the page.
+
+Set `COMTRADE_API_KEY` in the environment or local `.streamlit/secrets.toml` (GitHub Actions uses a repository secret with that name). The connector preserves published revisions and is safe to rerun:
+
+```powershell
+python -m australia.exports_comtrade --dry-run
+python -m australia.exports_comtrade
+python -m unittest discover -s tests -v
+streamlit run CoT_streamlit.py
+```
+
+Exports and source health are stored under `data/processed/`; raw API responses are ignored under `data/raw/australia/`. ABS's optional SITC-value connector was not added because its code mapping and automatic API access could not be verified. See [CLAUDE.md](CLAUDE.md) for schema, source limits/lag, credentials, and workflow details.
