@@ -13,6 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from australia.common import BaseConnector, SOURCE_HEALTH_PATH, load_observations, marketing_month, marketing_year, save_observations
 from australia.exports_comtrade import ComtradeExportsConnector, get_api_key
+from pages_app.australia import (
+    _build_destination_table,
+    _destination_label,
+    _first_complete_calendar_year,
+    _marketing_year_comparison,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,6 +153,47 @@ class AustraliaComtradeTests(unittest.TestCase):
         self.assertEqual(marketing_month("2025-08-01"), 1)
         self.assertEqual(marketing_year("2026-07-31"), 2025)
         self.assertEqual(marketing_month("2026-07-31"), 12)
+
+    def test_comtrade_partner_reference_labels_699_and_490(self):
+        reference_file = ROOT / "data" / "reference" / "australia_comtrade_partner_areas.json"
+        reference = json.loads(reference_file.read_text(encoding="utf-8"))["partner_areas"]
+        self.assertEqual(reference["699"], "India")
+        self.assertEqual(reference["490"], "Other Asia, nes")
+        self.assertEqual(_destination_label("UN partner 699", reference), "India")
+        self.assertEqual(_destination_label("UN partner 490", reference), "Other Asia, nes")
+        self.assertEqual(_destination_label("South Korea", reference), "Rep. of Korea")
+        self.assertEqual(_destination_label("Vietnam", reference), "Viet Nam")
+
+    def test_first_complete_year_detects_missing_source_months(self):
+        dates = pd.date_range("2009-11-01", "2011-12-01", freq="MS").difference(
+            [pd.Timestamp("2010-03-01")]
+        )
+        monthly = pd.DataFrame({"date": dates, "value": 10.0})
+        self.assertEqual(_first_complete_calendar_year(monthly), 2011)
+
+    def test_destination_table_includes_share_of_all_exports(self):
+        latest = pd.DataFrame({
+            "region": ["India", "China", "Other Asia, nes"],
+            "series": ["exports_volume_t", "exports_volume_t", "exports_volume_t"],
+            "value": [50.0, 30.0, 20.0],
+        })
+        table = _build_destination_table(latest)
+        self.assertEqual(table.iloc[0]["Destination"], "India")
+        self.assertAlmostEqual(table.loc[table["Destination"] == "India", "Share of total"].iloc[0], 0.5)
+        self.assertAlmostEqual(table["Share of total"].sum(), 1.0)
+
+    def test_marketing_year_comparison_uses_same_august_to_month_point(self):
+        records = []
+        for year in range(2021, 2027):
+            for month, value in ((8, 10.0), (9, 20.0), (10, 30.0)):
+                records.append({"date": pd.Timestamp(year, month, 1), "value": value})
+        summary = _marketing_year_comparison(pd.DataFrame(records))
+        self.assertIsNotNone(summary)
+        self.assertEqual(summary["marketing_year"], 2026)
+        self.assertEqual(summary["through_month"], 3)
+        self.assertEqual(summary["current_tonnes"], 60.0)
+        self.assertAlmostEqual(summary["prior_change_pct"], 0.0)
+        self.assertEqual(summary["five_year_count"], 5)
 
     def test_api_key_lookup_prefers_environment_then_toml(self):
         with tempfile.TemporaryDirectory() as directory:

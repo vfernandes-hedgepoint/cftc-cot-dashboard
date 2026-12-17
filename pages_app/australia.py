@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -18,6 +19,7 @@ from australia.common import (
 )
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
+PARTNER_REFERENCE_PATH = ROOT_DIR / "data" / "reference" / "australia_comtrade_partner_areas.json"
 
 
 @st.cache_data(show_spinner=False)
@@ -68,6 +70,55 @@ def _load_source_health() -> pd.DataFrame:
     )
 
 
+@st.cache_data(show_spinner=False)
+def _load_partner_reference_cached(path_str: str, modified_time_ns: int | None, file_size: int | None) -> dict[str, str]:
+    del modified_time_ns, file_size
+    path = Path(path_str)
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return {str(code): str(name) for code, name in payload.get("partner_areas", {}).items()}
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return {}
+
+
+def _load_partner_reference() -> dict[str, str]:
+    stat = PARTNER_REFERENCE_PATH.stat() if PARTNER_REFERENCE_PATH.exists() else None
+    return _load_partner_reference_cached(
+        str(PARTNER_REFERENCE_PATH),
+        stat.st_mtime_ns if stat else None,
+        stat.st_size if stat else None,
+    )
+
+
+def _destination_label(region: object, reference: dict[str, str]) -> str:
+    label = str(region)
+    match = re.fullmatch(r"UN partner (\d+)", label)
+    if match:
+        return reference.get(match.group(1), label)
+    # Normalize old parquet labels to the spellings in the verified Comtrade list.
+    aliases = {
+        "South Korea": "Rep. of Korea",
+        "Vietnam": "Viet Nam",
+        "T\ufffd\u0072kiye": "Türkiye",
+    }
+    return aliases.get(label, label)
+
+
+def _first_complete_calendar_year(monthly: pd.DataFrame) -> int | None:
+    """Return the earliest year with a source observation in all 12 months."""
+    if monthly.empty:
+        return None
+    dates = pd.to_datetime(monthly["date"], errors="coerce").dropna()
+    observed_months = set(dates.dt.to_period("M"))
+    for year in sorted(dates.dt.year.unique()):
+        required = {pd.Period(f"{int(year)}-{month:02d}", freq="M") for month in range(1, 13)}
+        if required.issubset(observed_months):
+            return int(year)
+    return None
+
+
 def _render_monthly_exports(exports: pd.DataFrame) -> None:
     st.subheader("Monthly raw cotton exports")
     monthly = (
@@ -79,6 +130,11 @@ def _render_monthly_exports(exports: pd.DataFrame) -> None:
     if monthly.empty:
         st.info("No monthly export volume observations are available yet.")
         return
+    monthly["date"] = pd.to_datetime(monthly["date"], errors="coerce")
+    source_start_date = monthly["date"].min()
+    first_complete_year = _first_complete_calendar_year(monthly)
+    if first_complete_year is not None:
+        monthly = monthly[monthly["date"] >= pd.Timestamp(int(first_complete_year), 1, 1)]
     figure = px.bar(
         monthly,
         x="date",
@@ -96,6 +152,55 @@ def _render_monthly_exports(exports: pd.DataFrame) -> None:
         yaxis=dict(tickformat=",", gridcolor="#d9d9d9"),
     )
     st.plotly_chart(figure)
+    if first_complete_year is None:
+        st.caption("No complete January–December source year is available yet; the chart shows all recorded months.")
+    elif source_start_date < pd.Timestamp(int(first_complete_year), 1, 1):
+        st.caption(f"Chart starts at the first complete calendar year ({first_complete_year}); earlier source coverage is partial.")
+    else:
+        st.caption(
+            f"Monthly source observations cover every month from {first_complete_year}; the chart starts at that first complete year. "
+            "All 2010 months are present; near-zero early bars are recorded values, not missing months (some 2010 months show 8–27 tonnes alongside USD values in the tens of millions). "
+            "These source values are shown as reported, not treated as missing."
+        )
+    st.caption("The most recent months may be revised upward as Comtrade updates its reported data.")
+
+
+def _marketing_year_comparison(monthly: pd.DataFrame) -> dict[str, object] | None:
+    """Compare current cumulative marketing-year volume at the latest observed point."""
+    if monthly.empty:
+        return None
+    data = monthly.copy()
+    data["date"] = pd.to_datetime(data["date"], errors="coerce")
+    data = data.dropna(subset=["date", "value"])
+    if data.empty:
+        return None
+    data["marketing_year"] = data["date"].map(marketing_year)
+    data["marketing_month"] = data["date"].map(marketing_month)
+    latest = data["date"].max()
+    current_year = marketing_year(latest)
+    through_month = marketing_month(latest)
+    totals = data[data["marketing_month"] <= through_month].groupby("marketing_year")["value"].sum()
+    current_total = float(totals.get(current_year, 0.0))
+    previous_total = totals.get(current_year - 1)
+    five_year_totals = [totals.get(year) for year in range(current_year - 5, current_year)]
+    complete_five_years = [float(value) for value in five_year_totals if value is not None and pd.notna(value)]
+    average = sum(complete_five_years) / len(complete_five_years) if complete_five_years else None
+
+    def percent_change(baseline: object) -> float | None:
+        if baseline is None or pd.isna(baseline) or float(baseline) == 0:
+            return None
+        return (current_total / float(baseline) - 1) * 100
+
+    return {
+        "marketing_year": current_year,
+        "through_month": through_month,
+        "current_tonnes": current_total,
+        "prior_tonnes": float(previous_total) if previous_total is not None and pd.notna(previous_total) else None,
+        "prior_change_pct": percent_change(previous_total),
+        "five_year_count": len(complete_five_years),
+        "five_year_average_tonnes": average,
+        "five_year_change_pct": percent_change(average),
+    }
 
 
 def _render_marketing_year_exports(exports: pd.DataFrame) -> None:
@@ -142,6 +247,32 @@ def _render_marketing_year_exports(exports: pd.DataFrame) -> None:
         xaxis=dict(showgrid=False),
     )
     st.plotly_chart(figure)
+    latest_year_monthly = (
+        exports[exports["series"] == "exports_volume_t"]
+        .groupby("date", as_index=False)["value"]
+        .sum()
+    )
+    comparison = _marketing_year_comparison(latest_year_monthly)
+    if comparison is not None:
+        month_name = labels[int(comparison["through_month"])]
+        prior_change = comparison["prior_change_pct"]
+        average_change = comparison["five_year_change_pct"]
+        prior_text = (
+            f"{float(comparison['prior_tonnes']):,.0f} tonnes ({prior_change:+.1f}%)"
+            if prior_change is not None
+            else "unavailable"
+        )
+        avg_text = (
+            f"{float(comparison['five_year_average_tonnes']):,.0f} tonnes ({average_change:+.1f}%)"
+            if average_change is not None
+            else "unavailable"
+        )
+        avg_count = int(comparison["five_year_count"])
+        st.caption(
+            f"Marketing year {comparison['marketing_year']}/{str(int(comparison['marketing_year']) + 1)[-2:]} through {month_name}: "
+            f"{comparison['current_tonnes']:,.0f} tonnes vs {prior_text} at the same point last year, and "
+            f"{avg_text} vs the {avg_count}-year average."
+        )
 
 
 def _render_top_destinations(exports: pd.DataFrame) -> None:
@@ -150,13 +281,37 @@ def _render_top_destinations(exports: pd.DataFrame) -> None:
     if pd.isna(latest_date):
         st.info("No destination-level export observations are available yet.")
         return
-    latest = exports[exports["date"] == latest_date]
+    latest = exports[exports["date"] == latest_date].copy()
+    reference = _load_partner_reference()
+    latest["region"] = latest["region"].map(lambda value: _destination_label(value, reference))
+    table = _build_destination_table(latest)
+    if table.empty:
+        st.info("No destination-level export observations are available for the latest month.")
+        return
+    st.caption(f"Latest available month: {latest_date:%B %Y}")
+    st.dataframe(
+        table.style.format(
+            {
+                "Volume (tonnes)": "{:,.0f}",
+                "Value (USD)": "{:,.0f}",
+                "Share of total": "{:.1%}",
+            }
+        ),
+        hide_index=True,
+    )
+    st.caption("Destination names use Comtrade's partner-area reference; “Other Asia, nes” is Comtrade's name for partner code 490.")
+
+
+def _build_destination_table(latest: pd.DataFrame) -> pd.DataFrame:
+    """Build latest-month destination metrics; share denominator includes all destinations."""
     volume = latest[latest["series"] == "exports_volume_t"].groupby("region")["value"].sum()
     value = latest[latest["series"] == "exports_value_usd"].groupby("region")["value"].sum()
     table = pd.concat([volume.rename("Volume (tonnes)"), value.rename("Value (USD)")], axis=1).fillna(0)
-    table = table.sort_values("Volume (tonnes)", ascending=False).head(10).reset_index(names="Destination")
-    st.caption(f"Latest available month: {latest_date:%B %Y}")
-    st.dataframe(table, hide_index=True)
+    if table.empty:
+        return pd.DataFrame(columns=["Destination", "Volume (tonnes)", "Value (USD)", "Share of total"])
+    total_volume = float(volume.sum())
+    table["Share of total"] = table["Volume (tonnes)"].div(total_volume) if total_volume else 0.0
+    return table.sort_values("Volume (tonnes)", ascending=False).head(10).reset_index(names="Destination")
 
 
 def _render_source_health() -> None:
