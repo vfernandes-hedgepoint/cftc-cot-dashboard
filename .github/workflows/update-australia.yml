@@ -19,13 +19,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -40,44 +40,7 @@ jobs:
       - name: Refresh and validate stored exports
         env:
           COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
-        shell: python
-        run: |
-          import os
-          from pathlib import Path
-          import pandas as pd
-          from australia.common import EXPORTS_PATH, OBSERVATION_KEY, SOURCE_HEALTH_PATH
-          from australia.exports_comtrade import refresh_australia_cotton_exports
-
-          previous = pd.read_parquet(EXPORTS_PATH) if EXPORTS_PATH.exists() else pd.DataFrame()
-          result = refresh_australia_cotton_exports()
-          if result.get("status") != "ok":
-              raise RuntimeError("Australia export connector failed; refusing to commit.")
-          current = pd.read_parquet(EXPORTS_PATH) if EXPORTS_PATH.exists() else pd.DataFrame()
-            required = ["date", "series", "region", "value", "unit", "source", "published_at", "ingested_at"]
-          if current.empty:
-              raise RuntimeError("Refusing to commit an empty Australia export dataset.")
-            required_non_null = [column for column in required if column != "published_at"]
-            if not set(required).issubset(current.columns) or current[required_non_null].isna().any().any():
-              raise RuntimeError("Refusing to commit invalid Australia export rows.")
-          if current[list(OBSERVATION_KEY)].duplicated().any():
-              raise RuntimeError("Refusing to commit duplicate Australia export keys.")
-          if (pd.to_numeric(current["value"], errors="coerce") < 0).any():
-              raise RuntimeError("Refusing to commit negative Australia export values.")
-          if not previous.empty:
-              old_keys = pd.MultiIndex.from_frame(previous[list(OBSERVATION_KEY)])
-              new_keys = pd.MultiIndex.from_frame(current[list(OBSERVATION_KEY)])
-              if not old_keys.isin(new_keys).all():
-                  raise RuntimeError("Refusing to commit data missing previously saved observations.")
-          if not SOURCE_HEALTH_PATH.exists():
-              raise RuntimeError("Refusing to commit without Australia source-health status.")
-          latest = pd.to_datetime(current["date"]).max()
-          message = (
-              f"Australia exports validated: {len(current)} observations through "
-              f"{latest:%Y-%m-%d}; refresh status {result['status']}."
-          )
-          print(message)
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-              summary.write(message + "\n")
+        run: python scripts/validate_australia_exports.py
 
       - name: Commit updated Australia data only
         env:
