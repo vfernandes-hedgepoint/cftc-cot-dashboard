@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from pages_app.theme_colors import current_year_line_color
 
 
 ON_CALL_PARQUET = Path("Cotton_OnCall.parquet")
@@ -156,7 +157,7 @@ def _build_on_call_seasonal_chart(
                 mode="lines",
                 name=str(year),
                 line=dict(
-                    color="#111111" if is_current_year else color_map[year],
+                    color=current_year_line_color() if is_current_year else color_map[year],
                     width=3.4 if is_current_year else 2,
                 ),
                 opacity=1.0 if is_current_year else 0.62,
@@ -396,7 +397,7 @@ def build_crop_year_balance_chart(balance_df: pd.DataFrame, selected_crop_year_s
             mode="lines+markers",
             name=crop_year_label(start_year),
             line=dict(
-                color="#111111" if is_current else palette[idx % len(palette)],
+                color=current_year_line_color() if is_current else palette[idx % len(palette)],
                 width=3.2 if is_current else 2,
             ),
             customdata=tmp[["unfixed_call_sales_contracts", "unfixed_call_purchases_contracts", "report_date"]].values,

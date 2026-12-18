@@ -5,6 +5,7 @@ import plotly.express as px
 from plotly.colors import qualitative
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+from pages_app.theme_colors import current_year_line_color
 
 
 
@@ -176,7 +177,7 @@ def get_year_color_map(years):
     for y, c in zip(prior_years, palette):
         color_map[y] = c
 
-    color_map[current_year] = "black"
+    color_map[current_year] = current_year_line_color()
 
     return color_map
 
@@ -219,7 +220,7 @@ def seasonal_oi_chart(df, value_col, years, title, color_map=None, show_legend=T
     for trace in fig.data:
         if trace.name == current_year:
             trace.line.width = 3
-            trace.line.color = "black"
+            trace.line.color = current_year_line_color()
 
     fig.update_layout(
         height=height,
@@ -325,7 +326,7 @@ def render_oi_lower_facet(df_futs, df_opt, df_fno, years):
                 legendgroup=str(year),
                 showlegend=showlegend,
                 line=dict(
-                    color="black" if str(year) == current_year else color_map[str(year)],
+                    color=current_year_line_color() if str(year) == current_year else color_map[str(year)],
                     width=3 if str(year) == current_year else 1.5,
                 ),
             ),
