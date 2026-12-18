@@ -326,7 +326,10 @@ def add_seasonal_plot_dates(frame: pd.DataFrame, start_month: int) -> pd.DataFra
     return output.sort_values(["season_year", "plot_date"])
 
 
-def build_ndvi_seasonal_chart(frame: pd.DataFrame, selected_years: list[int], start_month: int) -> go.Figure:
+def build_ndvi_seasonal_chart(
+    frame: pd.DataFrame, selected_years: list[int], start_month: int, current_year_color: str = "#0f172a"
+) -> go.Figure:
+    # current_year_color comes from the page (theme text color); this module stays free of Streamlit for the updaters.
     plot_df = add_seasonal_plot_dates(frame, start_month=start_month)
     current_year = max(selected_years)
     figure = go.Figure()
@@ -384,7 +387,7 @@ def build_ndvi_seasonal_chart(frame: pd.DataFrame, selected_years: list[int], st
                 mode="lines+markers",
                 name=str(year),
                 connectgaps=False,
-                line={"color": "#0f172a" if is_current else palette[index % len(palette)], "width": 4 if is_current else 2},
+                line={"color": current_year_color if is_current else palette[index % len(palette)], "width": 4 if is_current else 2},
                 marker={"size": 5 if is_current else 4},
                 customdata=year_df[["start_date", "end_date", "region", "sample_count"]],
                 hovertemplate=(

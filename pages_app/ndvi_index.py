@@ -5,6 +5,8 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
+from pages_app.theme_colors import current_year_line_color
+
 from cotton_weather.glam_ndvi import (
     DEFAULT_GLAM_VERSION,
     SATELLITE_OPTIONS,
@@ -160,7 +162,12 @@ def render_ndvi_index():
         return
 
     selected_years_sorted = sorted(selected_years)
-    chart = build_ndvi_seasonal_chart(ndvi_df, selected_years=selected_years_sorted, start_month=start_month)
+    chart = build_ndvi_seasonal_chart(
+        ndvi_df,
+        selected_years=selected_years_sorted,
+        start_month=start_month,
+        current_year_color=current_year_line_color(),
+    )
     chart.update_layout(
         title=(
             f"{geography} cotton NDVI: {region_label} "
