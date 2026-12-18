@@ -42,6 +42,7 @@ from pages_app.australia import render_australia
 from pages_app.china_imports import render_china_imports
 from pages_app.xinjiang import render_xinjiang
 from pages_app.china_reserve import render_china_reserve
+from pages_app.cotton_news import render_cotton_news
 
 
 def render_home():
@@ -63,6 +64,7 @@ def render_home():
         - **China reserve**: China state cotton reserve sale programmes, session by session (CNCE), against the CZCE futures price, with the estimated reserve stock.
         - **Concentration**: Shows how concentrated long and short positions are among the largest reportable traders.
         - **CONAB**: Tracks Brazilian cotton planting and harvest progress using CONAB releases.
+        - **Cotton news**: Headlines, dates and links from monitored cotton news sites (titles only), filtered by keywords.
         - **Crop Progress & Condition**: Displays USDA planting, development, crop-condition, and ginnings data.
         - **International Trade**: Explores Brazilian cotton exports, including monthly shipments and marketing-year trends.
         - **Mato Grosso**: Presents IMEA cotton planting, harvest, and farmer-selling indicators for Mato Grosso.
@@ -172,6 +174,7 @@ page = st.sidebar.radio(
         "China reserve",
         "Concentration",
         "CONAB",
+        "Cotton news",
         "Crop Progress & Condition",
         "International Trade",
         "Mato Grosso",
@@ -191,6 +194,8 @@ page = st.sidebar.radio(
 # ------------------------------------------------
 if page == "Home":
     render_home()
+elif page == "Cotton news":
+    render_cotton_news()
 elif page == "China reserve":
     render_china_reserve()
 elif page == "Xinjiang":
