@@ -1,0 +1,163 @@
+﻿data;regiao;rio;prefeituras;local;latitude;longitude;altitude_celula_m;neve_cm;fonte;modelo;url_fonte;data_coleta
+2021-10-02;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;17.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;49.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;56.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;4.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;30.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;75.1;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;3.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;63.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;66.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;4.1;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;87.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;80.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;24.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;59.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;58.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;4.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;15.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;North (Junggar);Bortala;Bortala (Bole);upper Bortala;44.9;80.1;3228.0;49.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;10.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;31.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;41.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;15.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;40.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;102.1;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;4.1;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;45.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;54.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;4.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;57.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;59.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;10.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;65.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;69.3;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;2.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;28.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;North (Junggar);Jing;Bortala (Jinghe);upper Jing;44.1;83.3;3385.0;67.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;5.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;11.3;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;13.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;10.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;5.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;38.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;2.1;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;13.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;15.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;3.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;24.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;28.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;2.9;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;18.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;26.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;0.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;30.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;North (Junggar);Kuytun;Tacheng (Wusu);upper Kuytun;43.8;84.7;3342.0;49.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;5.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;4.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;5.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;5.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;8.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;19.1;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;2.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;9.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;6.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;3.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;25.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;27.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;4.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;10.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;15.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;1.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;15.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;North (Junggar);Manas;Shihezi;upper Manas;43.5;85.6;3217.0;17.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;5.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;59.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;67.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;8.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;38.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;59.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;25.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;55.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;58.3;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;24.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;74.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;75.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;27.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;58.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;62.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;7.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;32.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;South (Tarim);Aksu (Sary-Jaz);Aksu;Sary-Jaz valley, Kyrgyzstan;42.2;79.1;3277.0;41.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;1.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;12.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;13.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;1.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;11.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;17.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;3.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;8.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;2.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;0.9;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;13.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;14.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;1.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;3.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;1.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;2.3;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;3.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;South (Tarim);Aksu (Toxkan);Aksu;Ak-Say valley, Kyrgyzstan;40.9;76.4;3188.0;1.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;3.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;14.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;20.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;5.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;7.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;35.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;0.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;11.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;9.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;1.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;14.3;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;16.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;3.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;11.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;14.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;31.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;South (Tarim);Kaidu;Bayingolin (Korla, via Lake Bosten);Bayanbulak;43.0;84.1;2601.0;40.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;0.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;9.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;10.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;7.1;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;9.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;9.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;2.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;2.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;1.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;8.4;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;17.2;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;3.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;0.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;3.8;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;South (Tarim);Kaxgar (Kyzyl-Suu);Kashgar;Irkeshtam, Kyrgyzstan;39.7;73.9;3190.0;0.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-10-02;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-11-15;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;8.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2021-12-01;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;10.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-10-02;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-11-15;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;7.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2022-12-01;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;7.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-10-02;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;1.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-11-15;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;1.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2023-12-01;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;0.7;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-10-02;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;1.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-11-15;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;13.6;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2024-12-01;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;19.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-10-02;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-11-15;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;0.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2025-12-01;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;1.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-10-02;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;0.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-11-15;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;9.0;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15
+2026-12-01;South (Tarim);Yarkant (Taxkorgan);Kashgar (Yarkant, Makit, Bachu);Tashkurgan;37.8;75.2;3679.0;6.5;Open-Meteo ERA5-Land;era5_land;https://archive-api.open-meteo.com/v1/archive;2026-12-15

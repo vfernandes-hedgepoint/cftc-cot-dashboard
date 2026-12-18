@@ -19,3 +19,6 @@ pyshp
 ecmwf-opendata
 xarray
 cfgrib
+altair>=6.3,<7
+pytest>=9.2,<10
+shapely>=2.2,<3

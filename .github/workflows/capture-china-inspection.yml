@@ -1,0 +1,146 @@
+# Robô da vitrine do algodão, trazido na integração de 18/12/2026 com as regras de hoje: cron */20 1-6, alarme só
+# na primeira rodada do dia UTC, commit só em data/processed/china_production/ e só se o dado mudou. Checkout v4 e
+# setup-python v5 como o molde do site (update-brazil-exports.yml); na vitrine de origem eram v7 (Node 24).
+# Robô da captura da demanda 2: a cada 20 minutos entre 01:00 e 06:59 UTC, lê a manchete de 公检 na home do cottonchina e acrescenta a data de
+# corte nova em data/processed/china_production/. O número é o 公证检验量 (China cotton inspection volume, cumulative, season to date):
+# termômetro da produção, não a produção. Decisões em xinjiang/PRODUCAO.md.
+#
+# Exceção autorizada pelo Rocco (08/12/2026, registrada no CLAUDE.md da vitrine de origem; no site, quem decide é o Vitor): este robô faz commit direto no main, só em
+# data/processed/china_production/, só se o dado mudou, com mensagem começando por "dados(producao):".
+name: Capture China cotton inspection volume (公检)
+
+on:
+  schedule:
+    # TESTE desde 15/12/2026 (pedido do Rocco): a cada 20 minutos, só entre 01:00 e 06:59 UTC (09:00-14:59 de
+    # Pequim), a janela da manchete (publicada às ~11:00-12:00 de Pequim e vista entre 03:53 e 06:03 UTC de 09 a
+    # 15/12). Antes era "17 * * * *", e o GitHub rodou a cada ~2 horas (xinjiang/PRODUCAO.md). Em uma semana, conferir com
+    # gh run list se ele respeitou a frequência e se as manchetes pararam de escapar.
+    - cron: "*/20 1-6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # Ler a lista das rodadas deste workflow: o alarme fica vermelho só na primeira rodada do dia UTC.
+  actions: read
+
+# Duas rodadas ao mesmo tempo poderiam gravar a mesma data de corte duas vezes; a segunda espera a primeira.
+concurrency:
+  group: capture-china-inspection
+  cancel-in-progress: false
+
+jobs:
+  capturar-producao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Sem __pycache__ no checkout: o robô só pode deixar mudança em data/processed/china_production/.
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Baixar o código
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          # Histórico inteiro: se o main andar durante a rodada, o rebase antes do push precisa dele.
+          fetch-depth: 0
+
+      - name: Instalar Python 3.11 (como os robôs do site de destino)
+        id: python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # A faixa do pandas é a do site de destino.
+      - name: Instalar dependências
+        id: dependencias
+        run: python -m pip install "pandas>=2.1,<3" requests
+
+      # O script confere o robots.txt a cada rodada e escreve o resumo no GITHUB_STEP_SUMMARY: estado, detalhe,
+      # Crawl-delay lido e último valor. Verde (0): capturou / sem manchete agora / sem mudança. Vermelho, e nada é
+      # commitado: 1 (erro, inclusive a lista de notícias da home sumida), 3 (bloqueado pelo robots.txt), 4 (sem
+      # data de corte nova há mais de 3 dias; vermelho só na primeira rodada do dia UTC, nas outras só um aviso no
+      # resumo, para não virar dezenas de e-mails por dia). Na entressafra, o Vitor desativa este workflow em Actions.
+      # A lista vai para fora do checkout (RUNNER_TEMP): a trava do commit não a vê. Se o gh falhar, o arquivo não
+      # existe e a captura trata a rodada como a primeira do dia (um vermelho a mais, nunca um alarme calado).
+      - name: Listar as rodadas recentes (alarme na primeira rodada do dia)
+        id: rodadas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --repo "$GITHUB_REPOSITORY" --workflow capture-china-inspection.yml --limit 100 \
+            --json databaseId,createdAt,event > "$RUNNER_TEMP/rodadas_recentes.json" \
+            || { echo "gh run list falhou"; rm -f "$RUNNER_TEMP/rodadas_recentes.json"; }
+
+      - name: Capturar a manchete (robots.txt e home)
+        id: captura
+        env:
+          CAMINHO_RODADAS_RECENTES: ${{ runner.temp }}/rodadas_recentes.json
+        run: python -m xinjiang.atualizar_cottonchina_inspecao_algodao --gravar
+
+      - name: Commit no main (só data/processed/china_production/, só se mudou)
+        id: commit
+        env:
+          MENSAGEM_COMMIT: ${{ steps.captura.outputs.mensagem_commit }}
+          RAMO: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          # Trava: qualquer mudança fora de data/processed/china_production/ é erro, e nada é commitado.
+          fora=$(git status --porcelain --untracked-files=all -- . ':(exclude)data/processed/china_production')
+          if [ -n "$fora" ]; then
+            echo "Mudança fora de data/processed/china_production/:"; echo "$fora"
+            echo "**erro**: a rodada mudou arquivos fora de data/processed/china_production/; nada commitado." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          # Antes da primeira captura a pasta não existe, e "git add -- data/processed/china_production/" morre com "pathspec did not
+          # match any files" (código 128; rodada 48294558236). O git status com o caminho como pathspec não reclama
+          # de pasta ausente: sem nada a listar, não há o que commitar.
+          mudou=$(git status --porcelain --untracked-files=all -- data/processed/china_production)
+          if [ -z "$mudou" ]; then
+            echo "Commit: nenhum (nada mudou em data/processed/china_production/)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git add -- data/processed/china_production/
+          if git diff --cached --quiet; then
+            echo "Commit: nenhum (dado igual ao do main)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$RAMO" != "refs/heads/main" ]; then
+            echo "Commit: nenhum (rodada de teste em $RAMO; o robô só faz commit no main)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$MENSAGEM_COMMIT"
+          # Se o main andou durante a rodada (push de outra pessoa ou de outro robô), traz e tenta de novo.
+          for tentativa in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "Commit: \`$(git rev-parse --short HEAD)\` $MENSAGEM_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git pull --rebase origin main
+          done
+          echo "**erro**: push no main recusado 3 vezes; o dado desta rodada não foi salvo." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      # Diz no resumo QUAL passo falhou: na rodada 48294558236 a captura saiu verde ("sem manchete agora") e quem
+      # falhou foi o commit, mas o resumo só mostrava o estado da captura. O outcome de cada passo vem pelo id; passo
+      # que não rodou chega vazio. Os nomes abaixo repetem os "name:" dos passos (o GitHub não expõe o nome por id).
+      - name: Resumo de falha
+        if: failure()
+        env:
+          ESTADO: ${{ steps.captura.outputs.estado || 'sem estado (a captura não chegou ao resumo)' }}
+          PASSO_CHECKOUT: ${{ steps.checkout.outcome }}
+          PASSO_PYTHON: ${{ steps.python.outcome }}
+          PASSO_DEPENDENCIAS: ${{ steps.dependencias.outcome }}
+          PASSO_CAPTURA: ${{ steps.captura.outcome }}
+          PASSO_COMMIT: ${{ steps.commit.outcome }}
+        run: |
+          falhou=""
+          [ "$PASSO_CHECKOUT" = "failure" ] && falhou="$falhou, Baixar o código"
+          [ "$PASSO_PYTHON" = "failure" ] && falhou="$falhou, Instalar Python 3.11"
+          [ "$PASSO_DEPENDENCIAS" = "failure" ] && falhou="$falhou, Instalar dependências"
+          [ "$PASSO_CAPTURA" = "failure" ] && falhou="$falhou, Capturar a manchete (robots.txt e home)"
+          [ "$PASSO_COMMIT" = "failure" ] && falhou="$falhou, Commit no main (só data/processed/china_production/, só se mudou)"
+          falhou="${falhou#, }"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Rodada vermelha.** Passo que falhou: **${falhou:-não identificado}**." >> "$GITHUB_STEP_SUMMARY"
+          echo "Estado da captura: $ESTADO. Veja o log desse passo." >> "$GITHUB_STEP_SUMMARY"
