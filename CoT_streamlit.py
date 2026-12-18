@@ -41,6 +41,7 @@ from pages_app.international_trade import render_international_trade
 from pages_app.australia import render_australia
 from pages_app.china_imports import render_china_imports
 from pages_app.xinjiang import render_xinjiang
+from pages_app.china_reserve import render_china_reserve
 
 
 def render_home():
@@ -59,6 +60,7 @@ def render_home():
 
         - **Australia**: Tracks Australian raw cotton exports by destination, with more monitor sections to be added over time.
         - **China imports**: Monthly Chinese raw cotton imports from China customs (GACC), with UN Comtrade where GACC did not publish, and the season-to-date total.
+        - **China reserve**: China state cotton reserve sale programmes, session by session (CNCE), against the CZCE futures price, with the estimated reserve stock.
         - **Concentration**: Shows how concentrated long and short positions are among the largest reportable traders.
         - **CONAB**: Tracks Brazilian cotton planting and harvest progress using CONAB releases.
         - **Crop Progress & Condition**: Displays USDA planting, development, crop-condition, and ginnings data.
@@ -167,6 +169,7 @@ page = st.sidebar.radio(
         "Home",
         "Australia",
         "China imports",
+        "China reserve",
         "Concentration",
         "CONAB",
         "Crop Progress & Condition",
@@ -188,6 +191,8 @@ page = st.sidebar.radio(
 # ------------------------------------------------
 if page == "Home":
     render_home()
+elif page == "China reserve":
+    render_china_reserve()
 elif page == "Xinjiang":
     render_xinjiang()
 elif page == "China imports":
