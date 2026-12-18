@@ -1,0 +1,57 @@
+# Robô da vitrine do algodão (integração de 18/12/2026), no molde de update-brazil-exports.yml.
+# GLAM: no key; one request per year since 2018 (~9 requests). Uses fetch_glam_ndvi from cotton_weather/glam_ndvi.py (plotly and urllib3 come with that module; truststore after the correcoes-site branch).
+# O script nunca grava arquivo pior que o atual (menos linhas, data final anterior): sai com erro e nada é commitado.
+name: Update Xinjiang NDVI (NASA/USDA GLAM)
+
+on:
+  schedule:
+    # Tuesdays and Fridays at 05:23 UTC. GLAM publishes 8-day composites.
+    - cron: "23 5 * * 2,5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xinjiang-ndvi
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install updater dependencies
+        run: python -m pip install "pandas>=2.1,<3" requests urllib3 plotly truststore
+
+      - name: Refresh and validate
+        shell: bash
+        run: |
+          python -m xinjiang.atualizar_glam_ndvi_xinjiang --gravar | tee "$RUNNER_TEMP/saida.txt"
+          { echo '```'; tail -n 15 "$RUNNER_TEMP/saida.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit updated data
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/xinjiang/ndvi_xinjiang_glam_8dias.csv
+          if git diff --cached --quiet; then
+            echo "No changes to commit." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "Update Xinjiang NDVI"
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          fi
