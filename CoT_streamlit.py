@@ -40,6 +40,7 @@ from pages_app.ndvi_index import render_ndvi_index
 from pages_app.international_trade import render_international_trade
 from pages_app.australia import render_australia
 from pages_app.china_imports import render_china_imports
+from pages_app.xinjiang import render_xinjiang
 
 
 def render_home():
@@ -70,6 +71,7 @@ def render_home():
         - **Position**: Shows long, short, spread, and net positions for Disaggregated and Commodity Index Supplement reports.
         - **Stocks & Use**: Reviews cotton supply, demand, stocks, exports, and use estimates.
         - **Weather**: Tracks precipitation, temperature, drought, soil moisture, and cotton-growing weather conditions.
+        - **Xinjiang**: Xinjiang cotton monitor (separate from the NDVI index page): map, temperature, heat and frost, growing degree days, NDVI, headwater snow and the China cotton inspection volume.
         """
     )
 
@@ -177,6 +179,7 @@ page = st.sidebar.radio(
         "Position",
         "Stocks & Use",
         "Weather",
+        "Xinjiang",
     ],
 )
 
@@ -185,6 +188,8 @@ page = st.sidebar.radio(
 # ------------------------------------------------
 if page == "Home":
     render_home()
+elif page == "Xinjiang":
+    render_xinjiang()
 elif page == "China imports":
     render_china_imports()
 elif page == "Australia":

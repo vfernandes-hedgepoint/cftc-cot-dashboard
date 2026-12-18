@@ -1,0 +1,27 @@
+User-agent: * 
+Disallow: /*.php
+Disallow: /*/*.php
+Disallow: /i*/
+Disallow: /j*/
+Disallow: /s*/
+Disallow: /a*/
+Disallow: /b*/
+Disallow: /class_ofc2/
+Disallow: /jys*/
+Disallow: /tm*/
+Disallow: /wbcs/
+Disallow: /xjzm*/
+Allow: /services/
+Allow: /english/
+
+
+
+
+
+
+
+
+
+
+
+
