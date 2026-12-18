@@ -4,9 +4,12 @@
 name: Update Xinjiang headwater snow (ERA5-Land via Open-Meteo)
 
 on:
-  schedule:
-    # Daily at 07:11 UTC, after the temperature robot (both use Open-Meteo).
-    - cron: "11 7 * * *"
+  # Horário DESLIGADO: a API grátis do Open-Meteo é só para uso não comercial, e o CLAUDE.md do site já recusou
+  # o Open-Meteo na Austrália por isso. Só roda pelo botão "Run workflow". Se o site for só de estudo (ou com
+  # plano pago do Open-Meteo), tire o "# " das três linhas abaixo para ligar o horário diário.
+  # schedule:
+  #   # Daily at 07:11 UTC, after the temperature robot (both use Open-Meteo).
+  #   - cron: "11 7 * * *"
   workflow_dispatch:
 
 permissions:

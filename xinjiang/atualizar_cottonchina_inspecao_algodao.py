@@ -2,7 +2,7 @@
 cottonchina (volume NACIONAL inspecionado acumulado no ano algodoeiro, em mil t, e a data de corte), se for nova.
 Roda sem interação. Não precisa de chave. ~2 s. O número é o 公证检验量: termômetro da produção, não a produção.
 
-A manchete fica poucas horas na home: o robô .github/workflows/capturar_producao.yml roda este script a cada 20
+A manchete fica poucas horas na home: o robô .github/workflows/capture-china-inspection.yml roda este script a cada 20
 minutos entre 01:00 e 06:59 UTC (teste desde 15/12/2026) e faz commit no main só se o arquivo mudou (decisão em xinjiang/PRODUCAO.md).
 
 Da raiz do projeto:

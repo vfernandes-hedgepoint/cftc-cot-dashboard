@@ -58,7 +58,7 @@ jobs:
       # Crawl-delay lido e último valor. Verde (0): capturou / sem manchete agora / sem mudança. Vermelho, e nada é
       # commitado: 1 (erro, inclusive a lista de notícias da home sumida), 3 (bloqueado pelo robots.txt), 4 (sem
       # data de corte nova há mais de 3 dias; vermelho só na primeira rodada do dia UTC, nas outras só um aviso no
-      # resumo, para não virar dezenas de e-mails por dia). Na entressafra, o Rocco desativa este workflow em Actions.
+      # resumo, para não virar dezenas de e-mails por dia). Na entressafra, o Vitor desativa este workflow em Actions.
       # A lista vai para fora do checkout (RUNNER_TEMP): a trava do commit não a vê. Se o gh falhar, o arquivo não
       # existe e a captura trata a rodada como a primeira do dia (um vermelho a mais, nunca um alarme calado).
       - name: Listar as rodadas recentes (alarme na primeira rodada do dia)
@@ -110,7 +110,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "$MENSAGEM_COMMIT"
-          # Se o main andou durante a rodada (push do Rocco), traz e tenta de novo.
+          # Se o main andou durante a rodada (push de outra pessoa ou de outro robô), traz e tenta de novo.
           for tentativa in 1 2 3; do
             if git push origin HEAD:main; then
               echo "Commit: \`$(git rev-parse --short HEAD)\` $MENSAGEM_COMMIT" >> "$GITHUB_STEP_SUMMARY"

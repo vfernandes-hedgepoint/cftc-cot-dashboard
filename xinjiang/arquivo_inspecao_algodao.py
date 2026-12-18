@@ -1,5 +1,5 @@
 """Arquivo do volume de algodão inspecionado (公证检验量, 公检) na China, total nacional, lido da manchete do
-cottonchina: o contrato entre o script de atualização (que grava, pelo robô .github/workflows/capturar_producao.yml)
+cottonchina: o contrato entre o script de atualização (que grava, pelo robô .github/workflows/capture-china-inspection.yml)
 e a tela (que ainda não existe: ver xinjiang/PRODUCAO.md). Uma linha por data de corte; a série cresce a
 cada manchete capturada, sem histórico anterior.
 

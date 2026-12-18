@@ -1,4 +1,4 @@
-"""Rodada do robô da captura (.github/workflows/capturar_producao.yml): estados (verde e vermelho), a regra "só
+"""Rodada do robô da captura (.github/workflows/capture-china-inspection.yml): estados (verde e vermelho), a regra "só
 commita se mudou" (o arquivo só é tocado quando há data de corte nova, e o mesmo dado grava os mesmos bytes), o
 alarme de "sem corte novo", o Crawl-delay e o que vai para o GitHub.
 

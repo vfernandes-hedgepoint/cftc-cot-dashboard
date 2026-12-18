@@ -6,7 +6,7 @@ A manchete "【棉花公检】AAAA年度全国棉花公证检验量N万吨（截
 de corte. O texto completo (Xinjiang, empresas, fardos) fica nas páginas .php, que o robots.txt do site proíbe a
 robôs: não lemos. Só a home "/" é permitida, e o script confere isso no robots.txt antes de cada leitura.
 A manchete fica poucas horas na home (vista às ~11:30 de Pequim em 07/12/2026 e já fora ~3 horas depois): quem
-quiser a série tem de ler a home várias vezes por dia; o robô .github/workflows/capturar_producao.yml lê de hora em
+quiser a série tem de ler a home várias vezes por dia; o robô .github/workflows/capture-china-inspection.yml lê de hora em
 hora (decisão em xinjiang/PRODUCAO.md).
 O número é o 公证检验量 (volume inspecionado acumulado na safra): termômetro da produção, não a produção.
 """
