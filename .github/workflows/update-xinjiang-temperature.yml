@@ -4,12 +4,10 @@
 name: Update Xinjiang temperature (ERA5-Land via Open-Meteo)
 
 on:
-  # Horário DESLIGADO: a API grátis do Open-Meteo é só para uso não comercial, e o CLAUDE.md do site já recusou
-  # o Open-Meteo na Austrália por isso. Só roda pelo botão "Run workflow". Se o site for só de estudo (ou com
-  # plano pago do Open-Meteo), tire o "# " das três linhas abaixo para ligar o horário diário.
-  # schedule:
-  #   # Daily at 06:41 UTC. ERA5-Land reaches Open-Meteo with a ~5-day lag.
-  #   - cron: "41 6 * * *"
+  # Horário ligado: o Vitor liberou o Open-Meteo para este site em 18/12/2026 (ver INTEGRACAO.md, seções 2 e 6).
+  schedule:
+    # Daily at 06:41 UTC. ERA5-Land reaches Open-Meteo with a ~5-day lag.
+    - cron: "41 6 * * *"
   workflow_dispatch:
 
 permissions:

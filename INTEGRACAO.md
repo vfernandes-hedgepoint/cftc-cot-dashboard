@@ -27,7 +27,8 @@ Quatro páginas novas no menu, no seu formato (uma `render_*()` por página em `
 
 Commits, um por módulo: China imports (`0e01dfe`), Xinjiang (`d1c3324`), China reserve (`20fdd1b`), Cotton news
 (`92c4257`), robôs (`6ab7b62`), ajustes da revisão (`b21e8e5`: os dois robôs do Open-Meteo só pelo botão; nome
-certo do workflow do 公检 nos comentários) e este arquivo.
+certo do workflow do 公检 nos comentários), este arquivo e o horário dos robôs do Open-Meteo ligado depois da
+sua liberação (seção 6).
 
 ### Como rodar
 
@@ -54,9 +55,9 @@ arquivos novos).
 
 | Fonte | Usada em | Licença / termos | Limite e cuidado |
 |---|---|---|---|
-| GACC, boletim mensal, tabela (14) | China imports | Termos de uso: **não sei** (não foram lidos). | ~105 páginas com 1 s de pausa. A rede corporativa bloqueia `*.customs.gov.cn`; se o runner do GitHub (EUA) é bloqueado: **não sei** (não testado). |
+| GACC, boletim mensal, tabela (14) | China imports | Termos de uso: **não sei** (não foram lidos). | ~105 páginas com 1 s de pausa. A rede corporativa bloqueia `*.customs.gov.cn`; do GitHub responde (testado na vitrine em 08/12/2026, rodada 48073033521 do "Testar acesso às fontes"). |
 | UN Comtrade (HS 5201, só os 4 meses sem GACC) | China imports | Ver a seção 3. Citar "Source: UN Comtrade". | Chave grátis: 500 chamadas/dia, 1 por segundo, até 100 mil registros por chamada. |
-| Open-Meteo (ERA5-Land) | Xinjiang: temperatura, GDD, geada, calor, neve | API grátis **só para uso não comercial**; dados CC BY 4.0 (https://open-meteo.com/en/terms). **Só para estudo.** | 600/min, 5.000/h, 10.000/dia; o script espera 61 s entre pedidos. O seu `CLAUDE.md` já recusou o Open-Meteo na Austrália pelo uso comercial; por isso os dois robôs entram **com o horário desligado** (só o botão "Run workflow"). Ligue só se o site for de estudo ou com plano pago. |
+| Open-Meteo (ERA5-Land) | Xinjiang: temperatura, GDD, geada, calor, neve | API grátis **só para uso não comercial**; dados CC BY 4.0 (https://open-meteo.com/en/terms). **Só para estudo.** | 600/min, 5.000/h, 10.000/dia; o script espera 61 s entre pedidos. **Liberado por você para este site em 18/12/2026**, apesar da recusa na Austrália registrada no seu `CLAUDE.md`; os dois robôs rodam todo dia. |
 | NASA/USDA GLAM (NDVI) | Xinjiang | Termos: **não sei** (não foram lidos; você já usa a mesma fonte no NDVI index). | ~9 pedidos por rodada, sem chave. |
 | OpenStreetMap via Overpass (rios) | Xinjiang, mapa | ODbL 1.0; atribuição "© OpenStreetMap contributors" com link (https://www.openstreetmap.org/copyright). O GeoJSON salvo é um banco derivado: num uso público, tem de ser oferecido sob ODbL. | Overpass pública é só para consulta pontual: baixado uma vez, **sem robô**. |
 | Natural Earth (contorno, Aksai Chin) | Xinjiang, mapa | Domínio público. | Baixado uma vez, sem robô. |
@@ -102,8 +103,8 @@ anterior); se a fonte falhar, a rodada fica vermelha e nada é commitado. Sem da
 | Workflow | Horário (UTC) | O que grava em `data/processed/` | Secret |
 |---|---|---|---|
 | `update-china-imports.yml` | segunda 03:17 | `china_imports/importacoes_china_algodao.csv` | `COMTRADE_API_KEY` |
-| `update-xinjiang-temperature.yml` | **desligado** (só o botão; no comentário, todo dia 06:41) | `xinjiang/temperatura_xinjiang_diaria.csv` | — |
-| `update-xinjiang-snow.yml` | **desligado** (só o botão; no comentário, todo dia 07:11) | `xinjiang/neve_cabeceiras_xinjiang_diaria.csv` | — |
+| `update-xinjiang-temperature.yml` | todo dia 06:41 | `xinjiang/temperatura_xinjiang_diaria.csv` | — |
+| `update-xinjiang-snow.yml` | todo dia 07:11 | `xinjiang/neve_cabeceiras_xinjiang_diaria.csv` | — |
 | `update-xinjiang-ndvi.yml` | terça e sexta 05:23 | `xinjiang/ndvi_xinjiang_glam_8dias.csv` | — |
 | `update-china-reserve.yml` | dias úteis 13:37 | `china_reserve/` vendas, anúncios e o último artigo lido do CNCE | — |
 | `update-czce-futures.yml` | dias úteis 14:07 (depois do CNCE: pede os dias dos pregões) | `china_reserve/futuros_algodao_czce_diario.csv` | — |
@@ -163,6 +164,13 @@ nessas linhas; a solução é manter as linhas dos dois.
 - Ficaram só na vitrine de origem: os testes de acesso (`testar_acesso_*`, menos os do CZCE e do Fed, que os scripts
   usam) e a conferência contra estações GSOD.
 
+### Decisão sobre o Open-Meteo (18/12/2026)
+
+Você liberou o uso do Open-Meteo (temperatura e neve de Xinjiang) neste site, comunicado pelo Rocco em 18/12/2026.
+Os robôs `update-xinjiang-temperature.yml` e `update-xinjiang-snow.yml` passaram a rodar no horário diário. A
+API grátis continua sendo só para uso não comercial (https://open-meteo.com/en/terms): se o uso do site mudar,
+a decisão precisa ser revista (plano pago ou desligar o horário de novo, comentando as linhas do `schedule:`).
+
 ## 7. O que mudou no seu código e por quê (branch `correcoes-site`)
 
 Um commit para cada conserto que você liberou:
@@ -190,9 +198,6 @@ CONAB e Crop Progress, média de 5 anos em Position, reta ajustada em Stocks & U
 ## 8. Pendências
 
 - Criar o Secret `COMTRADE_API_KEY`, se ainda não existe.
-- Decidir sobre o Open-Meteo (temperatura e neve) se o site não for só de estudo.
-- Acesso da GACC a partir do runner do GitHub: não testado. Se a primeira rodada falhar por bloqueio, a China
-  precisa rodar de outra máquina.
 - Termos de uso da GACC, da GLAM e do Internet Archive: não lidos.
 - No primeiro carregamento de uma sessão, o Streamlit pode ainda não saber se o tema é claro ou escuro; nesse caso
   as cores saem as do modo claro até a próxima interação (limitação do `st.context.theme`).
