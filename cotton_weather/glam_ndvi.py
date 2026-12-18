@@ -9,7 +9,8 @@ import time
 import pandas as pd
 import plotly.graph_objects as go
 import requests
-import urllib3
+
+from tls_system_certificates import system_trust_session
 
 
 GLAM_GETTBL_URL = "https://glam1.gsfc.nasa.gov/api/gettbl/v4"
@@ -92,19 +93,17 @@ def _request_text(url: str, params: list[tuple[str, str]] | None = None, timeout
     last_error: Exception | None = None
     for attempt in range(3):
         for trust_env in (True, False):
-            for verify in (True, False):
-                session = requests.Session()
-                session.trust_env = trust_env
-                try:
-                    if not verify:
-                        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-                    response = session.get(url, params=params, timeout=timeout, verify=verify)
-                    response.raise_for_status()
-                    return response.text
-                except (requests.exceptions.RequestException, requests.exceptions.SSLError) as exc:
-                    last_error = exc
-                finally:
-                    session.close()
+            # TLS is always verified, against the OS certificate store (truststore); the old loop also tried
+            # verify=False after an SSL error.
+            session = system_trust_session(trust_env=trust_env)
+            try:
+                response = session.get(url, params=params, timeout=timeout)
+                response.raise_for_status()
+                return response.text
+            except requests.exceptions.RequestException as exc:
+                last_error = exc
+            finally:
+                session.close()
         time.sleep(0.75 * (2 ** attempt))
     raise GlamNdviError(f"Could not fetch GLAM data from {url}: {last_error}")
 
