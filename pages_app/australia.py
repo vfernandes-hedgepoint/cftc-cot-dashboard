@@ -486,7 +486,7 @@ def _render_map_section() -> None:
         geo=dict(scope="world", center=dict(lat=-28, lon=148), projection_scale=6.5, showcountries=True, showland=True, landcolor="#f8f7f4", bgcolor="#f4f2ed", lataxis=dict(range=[-45, -10]), lonaxis=dict(range=[112, 155])),
     )
     st.plotly_chart(fig, alt="Real Australian cotton footprint by valley, with optional rainfall overlay")
-    st.caption(f"{date_label}. Cotton land-use region reference: not a claim of current planted cotton acreage.")
+    st.caption(f"{date_label}. Whole-belt weighting uses footprint hectares per valley; this is a cotton land-use reference, not current planted acreage.")
 
 
 def _crop_year_series(weather: pd.DataFrame, series: str, region: str) -> pd.DataFrame:

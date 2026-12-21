@@ -1,10 +1,11 @@
-valley,year_2020_ha,year_2021_ha,year_2022_ha,year_2023_ha,year_2024_ha,5_year_average_ha,published_weight,status,source,licence
-Gwydir,3049.0,39926.0,113139.0,108000.0,80000.0,68242.8,,published,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Namoi,,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Macquarie,,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Border Rivers,,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Darling (lower),,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Lachlan,,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Murrumbidgee,,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Condamine-Balonne / Darling Downs,,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
-Central Queensland,,,,,,,0.0,not_verified,Cotton Australia Cotton Data Dashboard,"Licence not stated in dashboard snapshot; verify before redistribution"
+valley,year_2020_ha,year_2021_ha,year_2022_ha,year_2023_ha,year_2024_ha,5_year_average_ha,published_weight,status,source,licence,years,weight_eligible
+Gwydir,3049.0,39926.0,113139.0,108000.0,80000.0,68822.8,,needs_review,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Namoi,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Macquarie,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Border Rivers,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Darling Downs,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+St George,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Central Queensland,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Darling (lower),,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Lachlan,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false
+Murrumbidgee,,,,,,, ,not_verified,Cotton Australia Cotton Data Dashboard,Licence not stated in dashboard snapshot; verify before redistribution,2020-2024,false

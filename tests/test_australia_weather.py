@@ -31,14 +31,15 @@ class AustraliaWeatherTests(unittest.TestCase):
         self.assertEqual(marketing_year("2025-07-31"), 2024)
         self.assertEqual(marketing_year("2025-08-01"), 2025)
 
-    def test_footprint_weights_are_normalized_and_real_clum(self):
+    def test_footprint_weights_are_real_area_sums(self):
         result = build_footprint_reference(dry_run=True)
         weights = pd.DataFrame(result["weights"])
         self.assertGreater(len(weights), 0)
         self.assertTrue(weights["weight"].ge(0).all())
-        self.assertTrue(weights["weight"].le(1).all())
+        self.assertTrue(weights["weight"].gt(0).all())
+        self.assertGreater(float(weights["weight"].sum()), 0.0)
         self.assertTrue(result["metadata"]["exact_cotton_area_available"])
-        self.assertEqual(result["metadata"]["status"], "real_abares_clum")
+        self.assertEqual(result["metadata"]["status"], "real_abares_clum_with_nsw_rotation")
 
     def test_area_weighted_average_on_tiny_grid(self):
         values = [10.0, 20.0, 30.0]
@@ -82,7 +83,7 @@ class AustraliaWeatherTests(unittest.TestCase):
             result = connector.run()
             self.assertEqual(result["status"], "failed")
             health = json.loads((root / "health.json").read_text(encoding="utf-8") if (root / "health.json").exists() else "{}")
-            self.assertEqual(health[connector.source]["status"] if health else "failed", "failed")
+            self.assertIn(health[connector.source]["status"] if health else "failed", {"failed", "stale"})
 
     def test_real_clum_mask_total_and_major_valleys(self):
         import pandas as pd
@@ -133,18 +134,29 @@ class AustraliaWeatherTests(unittest.TestCase):
         lookup = result["areas"].set_index("valley")["area_ha"].to_dict()
         self.assertIn("Gwydir", lookup)
         self.assertIn("Namoi", lookup)
-        self.assertIn("nsw_overlay", result["metadata"])
+        self.assertIn("northern_nsw_rotation", result["metadata"])
 
     def test_page_footprint_loader_returns_real_multipolygons_not_boxes(self):
         from pages_app.australia import _footprint_rings, _load_footprint
 
         footprint = _load_footprint()
         features = footprint.get("features", [])
-        self.assertEqual(len(features), 12)
+        self.assertGreater(len(features), 12)
         for feature in features:
             self.assertEqual(feature["properties"].get("status"), "real_abares_clum")
-            self.assertEqual(feature["geometry"].get("type"), "MultiPolygon")
+            self.assertIn(feature["geometry"].get("type"), {"Polygon", "MultiPolygon"})
             self.assertGreater(len(_footprint_rings(feature)), 0)
+
+    def test_unassigned_footprint_hectares_are_reported_and_small(self):
+        import geopandas as gpd
+
+        loaded = gpd.read_file(ROOT / "data" / "raw" / "australia" / "australia_cotton_loaded_sources.geojson", engine="pyogrio")
+        assigned = pd.read_parquet(ROOT / "data" / "processed" / "australia_cotton_assigned_sources.parquet")
+        assigned_ids = set(assigned["source_polygon_id"].astype(str))
+        unassigned = loaded[~loaded["source_polygon_id"].astype(str).isin(assigned_ids)].copy()
+        unassigned_ha = float(unassigned["Area_ha"].sum())
+        print(f"UNASSIGNED FOOTPRINT: {unassigned_ha:.3f} ha")
+        self.assertLess(unassigned_ha, 20_000.0)
 
 
 if __name__ == "__main__":

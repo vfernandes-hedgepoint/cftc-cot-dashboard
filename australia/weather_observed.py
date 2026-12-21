@@ -153,6 +153,7 @@ class ObservedWeatherConnector(BaseConnector):
         weights = pd.read_parquet(GRID_WEIGHTS_PATH)
         areas = pd.read_parquet(PROCESSED_DIR / "australia_cotton_footprint_areas.parquet")
         area_lookup = areas.set_index("valley")["area_ha"].to_dict()
+        valley_weights_path = PROCESSED_DIR / "australia_cotton_valley_weights.parquet"
 
         grid_frame = frame[frame["region"].astype(str).str.startswith("grid:")].copy()
         grid_frame["grid_key"] = grid_frame["region"]
@@ -188,10 +189,14 @@ class ObservedWeatherConnector(BaseConnector):
                             "ingested_at": sample["ingested_at"],
                         })
 
-                available = [valley for valley in valley_values if float(area_lookup.get(valley, 0.0)) > 0]
-                belt_area = sum(float(area_lookup[valley]) for valley in available)
+                available = [valley for valley in valley_values]
+                belt_weights = {
+                    valley: float(area_lookup.get(valley, 0.0))
+                    for valley in available
+                }
+                belt_area = sum(weight for weight in belt_weights.values() if weight > 0)
                 if belt_area > 0:
-                    belt_value = sum(valley_values[valley] * float(area_lookup[valley]) for valley in available) / belt_area
+                    belt_value = sum(valley_values[valley] * belt_weights[valley] for valley in available if belt_weights[valley] > 0) / belt_area
                     weighted_rows.append({
                         "date": date_value,
                         "series": series,
@@ -227,9 +232,8 @@ class ObservedWeatherConnector(BaseConnector):
             "first_year": FIRST_YEAR,
             "latest_data_date": latest.strftime("%Y-%m-%d"),
             "observation_rows": len(pd.read_parquet(self.data_path)) if self.data_path.exists() else len(frame),
-            "area_weighting": "Valley rainfall and temperatures are area-weighted over NASA POWER grid points using per-valley CLUM/NSW Land Use footprint grid fractions. The whole belt is recomputed from valley values weighted by real valley hectares.",
-            "grid_weight_source": "data/processed/australia_cotton_grid_weights.parquet",
-            "legacy_point_samples_removed": True,
+            "area_weighting": "Valley rainfall and temperatures are area-weighted over NASA POWER grid points using staged footprint grid weights. Whole-belt values use footprint hectares per valley consistently.",
+            "whole_belt_weight_source": "data/processed/australia_cotton_footprint_areas.parquet",
         }
         WEATHER_METADATA.parent.mkdir(parents=True, exist_ok=True)
         temporary = WEATHER_METADATA.with_suffix(".tmp")

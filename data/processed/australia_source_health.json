@@ -1,23 +1,23 @@
 {
   "ECMWF Open Data 7-day rainfall forecast": {
-    "error_message": "No verified live python -m australia.forecast success; local/one-off data is not a live connector run.",
+    "error_message": null,
     "expected_update_frequency": "1 days",
     "expected_update_frequency_days": 1,
-    "last_attempt_utc": "2026-12-17T19:18:03.596891+00:00",
-    "last_success_utc": "2026-12-17T19:18:03.596891+00:00",
-    "latest_data_date": "2026-12-24",
+    "last_attempt_utc": "2026-12-21T20:59:11.542747+00:00",
+    "last_success_utc": "2026-12-21T20:59:11.542747+00:00",
+    "latest_data_date": "2026-12-28",
     "rows_added": 0,
-    "status": "stale",
+    "status": "ok",
     "warning_message": null
   },
   "NASA POWER Daily AG": {
     "error_message": null,
     "expected_update_frequency": "1 days",
     "expected_update_frequency_days": 1,
-    "last_attempt_utc": "2026-12-17T19:29:35.731293+00:00",
-    "last_success_utc": "2026-12-17T19:29:35.731293+00:00",
-    "latest_data_date": "2026-12-14",
-    "rows_added": 156039,
+    "last_attempt_utc": "2026-12-21T21:08:14.188516+00:00",
+    "last_success_utc": "2026-12-21T21:08:14.188516+00:00",
+    "latest_data_date": "2026-12-18",
+    "rows_added": 120150,
     "status": "ok",
     "warning_message": null
   },

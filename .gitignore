@@ -10,3 +10,4 @@ data/raw/
 data/*.db
 *.py[cod]
 *.log
+logs/

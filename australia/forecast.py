@@ -183,6 +183,21 @@ class ForecastConnector(BaseConnector):
         super().validate(frame)
 
     def save(self, frame: pd.DataFrame) -> int:
+        areas_path = PROCESSED_DIR / "australia_cotton_footprint_areas.parquet"
+        if areas_path.exists():
+            areas = pd.read_parquet(areas_path)
+            area_lookup = areas.set_index("valley")["area_ha"].to_dict()
+            frame = frame[frame["region"].astype(str) != "Australia cotton belt"].copy()
+            belt_rows = []
+            for (date_value, series), group in frame.groupby(["date", "series"]):
+                values = group.set_index("region")["value"]
+                weighted = sum(float(values[name]) * float(area_lookup.get(name, 0.0)) for name in values.index if name in area_lookup)
+                total_area = sum(float(area_lookup.get(name, 0.0)) for name in values.index if name in area_lookup)
+                if total_area > 0:
+                    sample = group.iloc[0]
+                    belt_rows.append({**sample.to_dict(), "region": "Australia cotton belt", "value": weighted / total_area})
+            if belt_rows:
+                frame = pd.concat([frame, pd.DataFrame(belt_rows, columns=OBSERVATION_COLUMNS)], ignore_index=True)
         added = save_observations(frame, self.data_path)
         preview_path = self.data_path.with_name("australia_rainfall_forecast_preview.parquet")
         # The preview is refreshed rather than appended.

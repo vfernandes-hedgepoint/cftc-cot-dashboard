@@ -14,6 +14,7 @@ import logging
 from pathlib import Path
 from typing import Any
 import importlib
+import pandas as pd
 
 from australia.common import (
     ROOT_DIR,
@@ -57,8 +58,26 @@ VALLEY_BOXES = {
 
 
 def build_real_footprint(*, dry_run: bool = False) -> dict:
-    rebuild = importlib.import_module("australia.footprint_rebuild")
-    return rebuild.build_real_footprint(dry_run=dry_run)
+    from australia import footprint_stages
+
+    if not dry_run:
+        footprint_stages.stage_load()
+        footprint_stages.stage_assign()
+        footprint_stages.stage_weights()
+        footprint_stages.stage_map()
+        footprint_stages.stage_metadata()
+
+    if not footprint_stages.AREAS_PARQUET.exists() or not footprint_stages.WEIGHTS_PARQUET.exists():
+        raise FileNotFoundError("Staged Australia footprint outputs are missing; run the footprint stages first.")
+
+    areas = pd.read_parquet(footprint_stages.AREAS_PARQUET)
+    weights = pd.read_parquet(footprint_stages.WEIGHTS_PARQUET)
+    metadata = json.loads(footprint_stages.METADATA_JSON.read_text(encoding="utf-8") if footprint_stages.METADATA_JSON.exists() else "{}")
+    if FOOTPRINT_GEOJSON.exists():
+        geojson = json.loads(FOOTPRINT_GEOJSON.read_text(encoding="utf-8") )
+    else:
+        geojson = {"type": "FeatureCollection", "features": []}
+    return {"geojson": geojson, "areas": areas, "weights": weights, "mapping": [], "metadata": metadata}
 
 
 def build_footprint_reference(*, dry_run: bool = False) -> dict:
