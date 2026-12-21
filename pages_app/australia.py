@@ -29,6 +29,7 @@ OBSERVED_15_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_observe
 FORECAST_PREVIEW_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_forecast_preview.parquet"
 FORECAST_DATA_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_forecast.parquet"
 MAP_METADATA_PATH = ROOT_DIR / "data" / "processed" / "australia_map_previews_metadata.json"
+WATER_PATH = ROOT_DIR / "data" / "processed" / "australia_water_storage.parquet"
 
 
 @st.cache_data(show_spinner=False)
@@ -633,9 +634,80 @@ def _load_map_metadata() -> dict:
     )
 
 
+@st.cache_data(show_spinner=False)
+def _load_water_cached(path_str: str, modified_time_ns: int | None, file_size: int | None) -> pd.DataFrame:
+    del modified_time_ns, file_size
+    path = Path(path_str)
+    if not path.exists():
+        return pd.DataFrame()
+    try:
+        frame = pd.read_parquet(path)
+        frame["date"] = pd.to_datetime(frame["date"], errors="coerce")
+        frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
+        return frame.dropna(subset=["date", "value"])
+    except Exception:
+        return pd.DataFrame()
+
+
+def _load_water() -> pd.DataFrame:
+    stat = WATER_PATH.stat() if WATER_PATH.exists() else None
+    return _load_water_cached(str(WATER_PATH), stat.st_mtime_ns if stat else None, stat.st_size if stat else None)
+
+
+def _render_water_section() -> None:
+    st.header("Water")
+    water = _load_water()
+    if water.empty:
+        st.info("No stored Australia water-storage observations are available yet.")
+        st.caption("Allocation percentages are not shown until a licensed, machine-readable source is available.")
+        return
+
+    pct = water[water["series"] == "storage_pct"].copy()
+    valleys = sorted(pct["region"].dropna().astype(str).unique())
+    if not valleys:
+        st.info("No valley storage observations are available.")
+        return
+
+    valley = st.selectbox("Water valley", valleys, key="australia_water_valley")
+    valley_pct = pct[pct["region"] == valley].copy()
+    valley_pct["marketing_year"] = valley_pct["date"].map(marketing_year)
+    valley_pct["marketing_month"] = valley_pct["date"].map(marketing_month)
+
+    if not valley_pct.empty:
+        latest_year = int(valley_pct["marketing_year"].max())
+        available = valley_pct[valley_pct["marketing_year"] >= latest_year - 10]
+        monthly = available.groupby(["marketing_year", "marketing_month"], as_index=False)["value"].mean()
+        month_labels = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"]
+        monthly["month"] = monthly["marketing_month"].map(dict(enumerate(month_labels, start=1)))
+
+        fig = go.Figure()
+        current = monthly[monthly["marketing_year"] == latest_year]
+        fig.add_trace(go.Scatter(x=current["month"], y=current["value"], mode="lines", name="Current season", line=dict(color="#d97706", width=3)))
+
+        comparison = monthly[monthly["marketing_year"] < latest_year]
+        comparison_years = sorted(comparison["marketing_year"].unique())[-10:]
+        range_df = comparison[comparison["marketing_year"].isin(comparison_years)].groupby("month", as_index=False)["value"].agg(["min", "max", "mean"]).reset_index()
+        range_df["month_order"] = range_df["month"].map({name: index for index, name in enumerate(month_labels, start=1)})
+        range_df = range_df.sort_values("month_order")
+        fig.add_trace(go.Scatter(x=range_df["month"], y=range_df["max"], mode="lines", line=dict(width=0), showlegend=False))
+        fig.add_trace(go.Scatter(x=range_df["month"], y=range_df["min"], mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(37,99,235,0.12)", name="10-year range"))
+        fig.add_trace(go.Scatter(x=range_df["month"], y=range_df["mean"], mode="lines", line=dict(color="#2563eb", width=2, dash="dot"), name="10-year average"))
+        fig.update_layout(height=420, yaxis=dict(title="Storage %", range=[0, 100]), xaxis=dict(categoryorder="array", categoryarray=month_labels), paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=56, b=8))
+        st.plotly_chart(fig, alt=f"Seasonal storage percentage for {valley} compared with the 10-year range")
+
+    latest_storage = []
+    for valley_name in valleys:
+        series = pct[pct["region"] == valley_name].sort_values("date")
+        latest = series.iloc[-1] if not series.empty else None
+        latest_storage.append({"Valley": valley_name, "Latest storage": f"{latest['value']:.1f}%" if latest is not None else "No data", "Storage date": latest["date"].strftime("%Y-%m-%d") if latest is not None else "—", "Latest allocation": "N/A", "Allocation date": "—"})
+    st.dataframe(pd.DataFrame(latest_storage), hide_index=True, width="stretch", alt="Latest storage and allocation status by cotton valley")
+    st.caption("Storage is capacity-weighted across the listed representative dams. Allocation percentages are not shown until a licensed, machine-readable source is available.")
+
+
 def render_australia() -> None:
     """Render Australia's monitor; future sections can be added independently."""
     st.header("Australia")
     _render_exports_section()
     _render_map_section()
     _render_weather_section()
+    _render_water_section()

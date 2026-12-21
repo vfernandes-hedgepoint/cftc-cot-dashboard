@@ -61,6 +61,12 @@ Commands:
 
 GitHub Actions workflow: `.github/workflows/update-australia-weather.yml`, daily at 13:41 UTC, also available via workflow dispatch. It dry-runs all fetch stages first and refuses missing, invalid, duplicate, truncated or >5 MB weather outputs.
 
+## Step 2B: Australia water storage and allocations
+
+- Storage: BoM Water Data Online / KiWIS JSON is licensed under CC BY 3.0 AU unless otherwise noted and provides storage volume timeseries. Daily refresh is appropriate. Representative dams are listed in `data/reference/australia_water_dams.json`; the connector stores `storage_ml` and `storage_pct` in the shared observation schema.
+- Allocations: no allocation source is active. NSW statements and Queensland/SunWater announcements are not sufficiently stable, or SunWater terms prohibit commercial reuse/republication. Do not scrape allocations until a licensed machine-readable source is verified.
+- Connector: `python -m australia.water_storage --dry-run` and `python -m australia.water_storage`. The stored page never makes network calls.
+
 ## Local TLS and proxy certificate handling
 
 The local Windows environment previously showed the Python certificate store failing for NASA POWER and ECMWF. `truststore.inject_into_ssl()` was tested with the same TLS verification enabled and fixed NASA POWER (`power.larc.nasa.gov`) certificate validation. ECMWF certificate validation also passed; the 404 in the focused test was an invalid/stale forecast filename, not a TLS failure. The `truststore` package is optional and activated only on `sys.platform == "win32"` by `australia/tls.py`; GitHub Actions on Ubuntu does not activate it.

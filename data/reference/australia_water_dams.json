@@ -1,0 +1,13 @@
+{
+  "source": "Bureau of Meteorology Water Data Online",
+  "licence": "BoM page licence depends on supplying organisation",
+  "source_url": "https://www.bom.gov.au/waterdata/",
+  "api_url": "https://www.bom.gov.au/waterdata/services",
+  "dams": [],
+  "dropped_dams": [
+    {"dam": "Leslie Dam", "data_owner": "SunWater", "licence_terms": "SunWater terms prohibit commercial reuse/republication without written permission", "commercial_use_allowed": false, "valleys": ["Border Rivers", "Condamine-Balonne / Darling Downs"]},
+    {"dam": "Coolmunda Dam", "data_owner": "SunWater", "licence_terms": "SunWater terms prohibit commercial reuse/republication without written permission", "commercial_use_allowed": false, "valleys": ["Border Rivers", "Condamine-Balonne / Darling Downs"]},
+    {"dam": "Glenlyon Dam", "data_owner": "SunWater", "licence_terms": "SunWater terms prohibit commercial reuse/republication without written permission", "commercial_use_allowed": false, "valleys": ["Border Rivers", "Condamine-Balonne / Darling Downs"]},
+    {"dam": "Burdekin Falls Dam", "data_owner": "SunWater", "licence_terms": "SunWater terms prohibit commercial reuse/republication without written permission", "commercial_use_allowed": false, "valleys": ["Central Queensland"]}
+  ]
+}

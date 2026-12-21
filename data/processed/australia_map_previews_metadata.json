@@ -1,5 +1,5 @@
 {
-  "end_date": "2026-12-14",
+  "end_date": "2026-12-18",
   "observed_source": "NASA POWER Daily AG",
   "forecast_source": "ECMWF Open Data 7-day rainfall",
   "footprint": "C:\\Users\\vfernandes\\Documents\\Projects\\cftc-cot-dashboard\\data\\processed\\australia_cotton_footprint.geojson",

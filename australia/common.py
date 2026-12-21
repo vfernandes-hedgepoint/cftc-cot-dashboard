@@ -41,6 +41,9 @@ EXPECTED_UNITS = {
     "tmax_c": "degC",
     "tmin_c": "degC",
     "forecast_rainfall_7d_mm": "mm",
+    "storage_pct": "percent",
+    "storage_ml": "ML",
+    "allocation_pct": "percent",
 }
 
 

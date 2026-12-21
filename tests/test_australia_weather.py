@@ -158,6 +158,20 @@ class AustraliaWeatherTests(unittest.TestCase):
         print(f"UNASSIGNED FOOTPRINT: {unassigned_ha:.3f} ha")
         self.assertLess(unassigned_ha, 20_000.0)
 
+    def test_bom_storage_fixture_parses_values_without_null_rows(self):
+        fixture = json.loads((ROOT / "tests" / "fixtures" / "australia" / "bom_storage_timeseries_values.json").read_text(encoding="utf-8"))
+        data = fixture[0]["data"]
+        self.assertEqual(fixture[0]["columns"], "Timestamp,Value")
+        parsed = [(pd.to_datetime(timestamp, utc=True), float(value)) for timestamp, value in data if value is not None]
+        self.assertEqual(len(parsed), 6)
+        self.assertTrue(all(value >= 0 for _, value in parsed))
+
+    def test_new_water_series_units_are_registered(self):
+        from australia.common import EXPECTED_UNITS
+        self.assertEqual(EXPECTED_UNITS["storage_pct"], "percent")
+        self.assertEqual(EXPECTED_UNITS["storage_ml"], "ML")
+        self.assertEqual(EXPECTED_UNITS["allocation_pct"], "percent")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,8 +8,5 @@
   "latest_data_date": "2026-12-18",
   "observation_rows": 156159,
   "area_weighting": "Valley rainfall and temperatures are area-weighted over NASA POWER grid points using staged footprint grid weights. Whole-belt values use footprint hectares per valley consistently.",
-  "published_valley_weights": "C:\\Users\\vfernandes\\Documents\\Projects\\cftc-cot-dashboard\\data\\processed\\australia_cotton_valley_weights.parquet",
-  "grid_weight_source": "data/processed/australia_cotton_grid_weights.parquet",
-  "whole_belt_weight_source": "data/processed/australia_cotton_footprint_areas.parquet",
-  "legacy_point_samples_removed": true
+  "whole_belt_weight_source": "data/processed/australia_cotton_footprint_areas.parquet"
 }

@@ -203,7 +203,6 @@ class ForecastConnector(BaseConnector):
         # The preview is refreshed rather than appended.
         preview_rows = getattr(self, "_last_preview", [])
         if preview_rows:
-            import pandas as pd
             pd.DataFrame(preview_rows).to_parquet(preview_path, index=False)
         metadata = {
             "source": SOURCE,

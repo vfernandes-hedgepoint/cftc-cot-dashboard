@@ -100,3 +100,13 @@ The current footprint release is an explicit provisional reference until the 44.
 & "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m unittest discover -s tests -v
 streamlit run CoT_streamlit.py
 ```
+
+## Australia water storage
+
+The Australia page includes a stored-data Water section for representative major dams. It uses Bureau of Meteorology Water Data Online / KiWIS JSON for storage volume and derived capacity percentage. The dam reference is in `data/reference/australia_water_dams.json`. Allocation percentages are not published until a licensed, machine-readable source is verified. SunWater terms prohibit commercial reuse/republication of downloaded or scraped content, so it was not used. NSW and Queensland allocation statements are HTML/PDF and are too fragile for a commercial automated workflow.
+
+```powershell
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.water_storage --dry-run
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m australia.water_storage
+& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m unittest discover -s tests -v
+```
