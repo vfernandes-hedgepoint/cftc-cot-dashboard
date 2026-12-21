@@ -27,6 +27,8 @@ FOOTPRINT_PATH = ROOT_DIR / "data" / "processed" / "australia_cotton_footprint.g
 OBSERVED_7_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_observed_7d_preview.parquet"
 OBSERVED_15_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_observed_15d_preview.parquet"
 FORECAST_PREVIEW_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_forecast_preview.parquet"
+FORECAST_DATA_PATH = ROOT_DIR / "data" / "processed" / "australia_rainfall_forecast.parquet"
+MAP_METADATA_PATH = ROOT_DIR / "data" / "processed" / "australia_map_previews_metadata.json"
 
 
 @st.cache_data(show_spinner=False)
@@ -358,6 +360,7 @@ def _render_exports_section() -> None:
     _render_source_health()
 
 
+@st.cache_data(show_spinner=False)
 def _load_weather_cached(path_str: str, modified_time_ns: int | None, file_size: int | None) -> pd.DataFrame:
     del modified_time_ns, file_size
     path = Path(path_str)
@@ -381,52 +384,108 @@ def _load_preview(path: Path) -> pd.DataFrame:
     return _load_preview_cached(str(path), stat.st_mtime_ns if stat else None, stat.st_size if stat else None)
 
 
+def _footprint_rings(feature: dict) -> list[list[list[float]]]:
+    geometry = feature.get("geometry") or {}
+    geometry_type = geometry.get("type")
+    coordinates = geometry.get("coordinates") or []
+    if geometry_type == "Polygon":
+        return [polygon for polygon in coordinates if polygon]
+    if geometry_type == "MultiPolygon":
+        rings = []
+        for polygon in coordinates:
+            if polygon:
+                rings.append(polygon[0])
+        return rings
+    return []
+
+
 def _render_map_section() -> None:
     st.subheader("Map")
-    if not FOOTPRINT_PATH.exists():
-        st.info("The Australian cotton footprint is not available yet. Run the footprint connector.")
-        return
-    try:
-        footprint = json.loads(FOOTPRINT_PATH.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        st.info("The Australian cotton footprint file could not be read.")
+    footprint = _load_footprint()
+    features = footprint.get("features", []) if isinstance(footprint, dict) else []
+    real_features = [
+        feature for feature in features
+        if (feature.get("properties") or {}).get("status") == "real_abares_clum"
+    ]
+    if not real_features:
+        st.info("No real Australian cotton footprint polygons are available. Rebuild the footprint before viewing this map.")
         return
 
-    mode = st.radio("Rainfall layer", ["Off", "Last 7 days rain", "Last 15 days rain", "Next 7 days forecast rain"], horizontal=True)
+    mode = st.segmented_control(
+        "Rainfall layer",
+        ["Off", "Last 7 days", "Last 15 days", "Next 7 days forecast"],
+        default="Off",
+        key="australia_map_rainfall_layer",
+    )
     preview = pd.DataFrame()
     date_label = "No data date"
-    if mode == "Last 7 days rain":
+    map_metadata = _load_map_metadata()
+    if mode == "Last 7 days":
         preview = _load_preview(OBSERVED_7_PATH)
-        date_label = "Observed 7-day window"
-    elif mode == "Last 15 days rain":
+        end_date = map_metadata.get("end_date")
+        date_label = f"Observed through {end_date}" if end_date else "Observed 7-day window"
+    elif mode == "Last 15 days":
         preview = _load_preview(OBSERVED_15_PATH)
-        date_label = "Observed 15-day window"
-    elif mode == "Next 7 days forecast rain":
+        end_date = map_metadata.get("end_date")
+        date_label = f"Observed through {end_date}" if end_date else "Observed 15-day window"
+    elif mode == "Next 7 days forecast":
         preview = _load_preview(FORECAST_PREVIEW_PATH)
-        date_label = "ECMWF 7-day forecast"
+        forecast = _load_preview(FORECAST_DATA_PATH)
+        if not forecast.empty and "date" in forecast:
+            forecast_date = pd.to_datetime(forecast["date"], errors="coerce").max()
+            date_label = f"Forecast valid through {forecast_date.strftime('%Y-%m-%d')}" if pd.notna(forecast_date) else "ECMWF 7-day forecast"
+        else:
+            date_label = "ECMWF 7-day forecast"
 
     fig = go.Figure()
-    for feature in footprint.get("features", []):
-        polygon = feature.get("geometry", {}).get("coordinates", [])
-        if not polygon:
-            continue
-        ring = polygon[0]
-        lon = [point[0] for point in ring]
-        lat = [point[1] for point in ring]
-        name = feature.get("properties", {}).get("valley", "Cotton region")
-        fig.add_trace(go.Scattergeo(lon=lon, lat=lat, mode="lines", line=dict(color="#7a3e1d", width=1.2), name=name, hovertemplate=f"{name}<extra></extra>"))
+    shown_in_legend = set()
+    for feature in real_features:
+        properties = feature.get("properties") or {}
+        name = str(properties.get("valley", "Cotton region"))
+        area_ha = float(properties.get("area_ha", 0.0) or 0.0)
+        polygon_count = int(properties.get("polygons", 0) or 0)
+        hover = f"{name}<br>{area_ha:,.0f} ha<br>{polygon_count:,} polygons"
+        for ring in _footprint_rings(feature):
+            lon = [float(point[0]) for point in ring]
+            lat = [float(point[1]) for point in ring]
+            fig.add_trace(go.Scattergeo(
+                lon=lon,
+                lat=lat,
+                mode="lines",
+                fill="toself",
+                fillcolor="rgba(217,119,6,0.12)",
+                line=dict(color="#7a3e1d", width=1.0),
+                name=name,
+                showlegend=name not in shown_in_legend,
+                text=hover,
+                hovertemplate="%{text}<extra></extra>",
+            ))
+            shown_in_legend.add(name)
 
     if not preview.empty:
         value_column = "rainfall_mm"
         if value_column not in preview:
             value_column = "value" if "value" in preview else None
         if value_column:
-            hover = "Valley=%{customdata}<br>Value=%{z:.1f} mm"
-            custom = preview.get("valley", preview.get("region", preview.index.astype(str))).tolist()
-            fig.add_trace(go.Scattergeo(lon=preview["longitude"].tolist(), lat=preview["latitude"].tolist(), text=[f"{label}: {value:.1f} mm" for label, value in zip(custom, preview[value_column].tolist())], mode="markers", marker=dict(size=9, color=preview[value_column].tolist(), colorscale="Blues", cmin=0, colorbar=dict(title="mm")), name="Rainfall", hovertemplate="%{text}<extra></extra>"))
+            custom = preview.get("valley", preview.get("region", pd.Series(preview.index.astype(str), index=preview.index))).tolist()
+            fig.add_trace(go.Scattergeo(
+                lon=preview["longitude"].tolist(),
+                lat=preview["latitude"].tolist(),
+                text=[f"{label}: {float(value):.1f} mm" for label, value in zip(custom, preview[value_column].tolist())],
+                mode="markers",
+                marker=dict(size=9, color=preview[value_column].tolist(), colorscale="Blues", cmin=0, colorbar=dict(title="mm")),
+                name="Rainfall",
+                hovertemplate="%{text}<extra></extra>",
+            ))
 
-    fig.update_layout(height=520, paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=36, b=8), geo=dict(scope="world", center=dict(lat=-28, lon=148), projection_scale=6.5, showcountries=True, showland=True, landcolor="#f8f7f4", bgcolor="#f4f2ed", lataxis=dict(range=[-45, -10]), lonaxis=dict(range=[112, 155])))
-    st.plotly_chart(fig)
+    fig.update_layout(
+        height=520,
+        paper_bgcolor="#f4f2ed",
+        plot_bgcolor="#f8f7f4",
+        margin=dict(l=8, r=8, t=36, b=8),
+        geo=dict(scope="world", center=dict(lat=-28, lon=148), projection_scale=6.5, showcountries=True, showland=True, landcolor="#f8f7f4", bgcolor="#f4f2ed", lataxis=dict(range=[-45, -10]), lonaxis=dict(range=[112, 155])),
+    )
+    st.plotly_chart(fig, alt="Real Australian cotton footprint by valley, with optional rainfall overlay")
     st.caption(f"{date_label}. Cotton land-use region reference: not a claim of current planted cotton acreage.")
 
 
@@ -529,6 +588,49 @@ def _render_weather_section() -> None:
             fig = px.line(monthly[monthly["marketing_year"] == latest_year], x="month", y="value", color="series", title="Current-season daily temperature mean", category_orders={"month": month_labels}, labels={"month": "", "value": "°C", "series": "Series"})
             fig.update_layout(height=420, paper_bgcolor="#f4f2ed", plot_bgcolor="#f8f7f4", margin=dict(l=8, r=8, t=56, b=8))
             st.plotly_chart(fig)
+
+
+def _load_geojson_cached(path_str: str, modified_time_ns: int | None, file_size: int | None) -> dict:
+    del modified_time_ns, file_size
+    path = Path(path_str)
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return payload if isinstance(payload, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _load_footprint() -> dict:
+    stat = FOOTPRINT_PATH.stat() if FOOTPRINT_PATH.exists() else None
+    return _load_geojson_cached(
+        str(FOOTPRINT_PATH),
+        stat.st_mtime_ns if stat else None,
+        stat.st_size if stat else None,
+    )
+
+
+@st.cache_data(show_spinner=False)
+def _load_map_metadata_cached(path_str: str, modified_time_ns: int | None, file_size: int | None) -> dict:
+    del modified_time_ns, file_size
+    path = Path(path_str)
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return payload if isinstance(payload, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _load_map_metadata() -> dict:
+    stat = MAP_METADATA_PATH.stat() if MAP_METADATA_PATH.exists() else None
+    return _load_map_metadata_cached(
+        str(MAP_METADATA_PATH),
+        stat.st_mtime_ns if stat else None,
+        stat.st_size if stat else None,
+    )
 
 
 def render_australia() -> None:

@@ -76,12 +76,16 @@ def validate_observations(frame: pd.DataFrame) -> None:
         raise ValueError("Observation data contains duplicate keys.")
     if not pd.api.types.is_numeric_dtype(data["value"]):
         raise ValueError("Observation values must be numeric.")
-    if not data["value"].map(lambda value: pd.notna(value) and math.isfinite(float(value)) and float(value) >= 0).all():
-        raise ValueError("Observation values must be finite and non-negative.")
-    if (pd.to_datetime(data["date"], errors="coerce") < pd.Timestamp("1980-01-01")).any():
-        raise ValueError("Observation dates are outside the supported range.")
-    if not pd.to_datetime(data["date"], errors="coerce").notna().all():
-        raise ValueError("Observation dates contain invalid values.")
+    if not data["value"].map(lambda value: pd.notna(value) and math.isfinite(float(value))).all():
+        raise ValueError("Observation values must be finite.")
+    rainfall = data[data["series"] == "rainfall_mm"]
+    if not rainfall.empty and (pd.to_numeric(rainfall["value"], errors="coerce") < 0).any():
+        raise ValueError("Rainfall observations must be non-negative.")
+    temperatures = data[data["series"].isin(["tmax_c", "tmin_c"])]
+    if not temperatures.empty:
+        numeric_temperatures = pd.to_numeric(temperatures["value"], errors="coerce")
+        if ((numeric_temperatures < -90) | (numeric_temperatures > 70)).any():
+            raise ValueError("Temperature observations are outside the sane range.")
     for series, unit in EXPECTED_UNITS.items():
         rows = data[data["series"] == series]
         if not rows.empty and not rows["unit"].eq(unit).all():

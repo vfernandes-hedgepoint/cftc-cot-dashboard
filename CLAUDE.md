@@ -60,3 +60,52 @@ Commands:
 - Tests: `& "C:\Users\vfernandes\Anaconda3\envs\CoT-dashboard\python.exe" -m unittest discover -s tests -v`
 
 GitHub Actions workflow: `.github/workflows/update-australia-weather.yml`, daily at 13:41 UTC, also available via workflow dispatch. It dry-runs all fetch stages first and refuses missing, invalid, duplicate, truncated or >5 MB weather outputs.
+
+## Local TLS and proxy certificate handling
+
+The local Windows environment previously showed the Python certificate store failing for NASA POWER and ECMWF. `truststore.inject_into_ssl()` was tested with the same TLS verification enabled and fixed NASA POWER (`power.larc.nasa.gov`) certificate validation. ECMWF certificate validation also passed; the 404 in the focused test was an invalid/stale forecast filename, not a TLS failure. The `truststore` package is optional and activated only on `sys.platform == "win32"` by `australia/tls.py`; GitHub Actions on Ubuntu does not activate it.
+
+Verified live issuer chains:
+
+- `power.larc.nasa.gov`: Amazon RSA 2048 S20 issuer.
+- `data.ecmwf.int`: Cisco Secure Access Secondary SubCA p-sae110-SG issuer.
+- `api.figshare.com`: Cisco Secure Access Secondary SubCA p-sae110-SG issuer.
+- `www.agriculture.gov.au`: Let's Encrypt YR2 issuer.
+
+The Cisco intermediate on ECMWF and Figshare is consistent with corporate HTTPS inspection. If the Windows native trust store is not available or a truststore-enabled request still fails, send IT this exact request:
+
+> “Please confirm whether HTTPS inspection uses a corporate proxy CA on this workstation and add that proxy root/intermediate certificate to the Windows Trusted Root Certification Authorities store. NASA POWER, ECMWF Open Data, Figshare and DAFF HTTPS endpoints must validate normally. Please do not replace or disable TLS verification. Please provide the root/intermediate certificate in `.cer` or `.pfx` format and confirm whether the certificate requires device-level policy deployment.”
+
+No `verify=False`, SSL disablement or certificate bypass is used.
+
+## Real CLUM/Geofabric footprint status
+
+The actual December 2023 CLUM commodities archive is at `data/raw/australia/CLUM_Commodities_2023.zip` and has been unpacked under `data/raw/australia/CLUM_Commodities_2023/`. It is not committed. Licence: CC BY 4.0.
+
+- Shapefile: `CLUM_Commodities_2023/CLUM_Commodities_2023.shp`
+- CRS: EPSG:4283
+- Cotton field: `Commod_dsc = cotton`
+- Dryland: `Lucodev8n 336`, `Tertiary 3.3.6 Cotton`, 34,823.895 ha
+- Irrigated: `Lucodev8n 436`, `Tertiary 4.3.6 Irrigated cotton`, 319,817.959 ha
+- Total cotton mask: 354,641.854 ha across 1,368 polygons
+
+Valleys were assigned by spatially joining representative points of cotton polygons to the clipped BoM Geofabric `RiverRegion` layer in `HR_Regions_GDB_V3_3/HR_Regions_GDB/HR_Regions.gdb`, licence CC BY 4.0. All 1,368 cotton polygons assigned to a RiverRegion.
+
+Valley hectares:
+
+- Condamine-Balonne / Darling Downs: 186,645.745 ha
+- Macquarie: 52,520.845 ha
+- Border Rivers: 46,983.459 ha
+- Central Queensland: 40,124.575 ha
+- Darling (lower): 13,693.999 ha
+- Lachlan: 7,189.178 ha
+- Northern Territory: 2,998.251 ha
+- Namoi: 2,588.565 ha
+- Murrumbidgee: 1,081.038 ha, proxy assigned to Geofabric `BENANEE-WILLANDRA CREEK`; a named Murrumbidgee boundary is not present in this HR GDB
+- Gwydir: 806.376 ha
+- Ord: 8.638 ha
+- Other western Australia: 1.186 ha
+
+Mapping years represented are 2012, 2013, 2015, 2016, 2017 and 2022. Most major NSW/QLD areas use `Date=2017` and `Source_yr=2012/2013/2017/2019`, so drought-year source periods are flagged and may cause understatement in Gwydir, Namoi and parts of NSW/Queensland.
+
+Outputs: `data/processed/australia_cotton_footprint.geojson`, `australia_cotton_footprint_areas.parquet`, `australia_cotton_grid_weights.parquet`, and `australia_cotton_footprint_metadata.json`. The footprint is `real_abares_clum`, not `provisional_reference_only`. Raw grids and GDB/ZIP files remain ignored under `data/raw/australia/`.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import time
 from datetime import date, timedelta
 from pathlib import Path
@@ -22,11 +23,13 @@ from australia.common import (
     save_observations,
 )
 from australia.footprint import VALLEY_CENTROIDS
+from australia.tls import inject_windows_truststore
 
 LOGGER = logging.getLogger(__name__)
 SOURCE = "NASA POWER Daily AG"
 WEATHER_PATH = PROCESSED_DIR / "australia_weather_observed.parquet"
 WEATHER_METADATA = PROCESSED_DIR / "australia_weather_observed_metadata.json"
+GRID_WEIGHTS_PATH = PROCESSED_DIR / "australia_cotton_grid_weights.parquet"
 RAW_DIR = ROOT_DIR / "data" / "raw" / "australia" / "power"
 POWER_URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
 PARAMETERS = "PRECTOTCORR,T2M_MAX,T2M_MIN"
@@ -60,11 +63,17 @@ class ObservedWeatherConnector(BaseConnector):
         self.api_key = None
 
     def fetch(self) -> dict[str, Any]:
+        if not GRID_WEIGHTS_PATH.exists():
+            raise RuntimeError("Australia cotton grid weights are missing; rebuild the footprint first.")
+        weights = pd.read_parquet(GRID_WEIGHTS_PATH)
+        grid_points = weights[["grid_lat", "grid_lon"]].drop_duplicates()
         end = date.today()
         start = date(FIRST_YEAR, 1, 1)
-        regions = {"Australia cotton belt": (-30.5, 149.5), **VALLEY_CENTROIDS}
         raw_records: list[dict[str, Any]] = []
-        for region, (lat, lon) in regions.items():
+        for grid_row in grid_points.itertuples(index=False):
+            lat = float(grid_row.grid_lat)
+            lon = float(grid_row.grid_lon)
+            region = f"grid:{lat:.6f},{lon:.6f}"
             for chunk_start, chunk_end in _period_chunks(start, end):
                 response = self.session.get(
                     POWER_URL,
@@ -85,8 +94,7 @@ class ObservedWeatherConnector(BaseConnector):
                     raise RuntimeError("NASA POWER rate limit reached (HTTP 429).")
                 if response.status_code >= 400:
                     raise RuntimeError(f"NASA POWER request failed (HTTP {response.status_code}).")
-                payload = response.json()
-                raw_records.append({"region": region, "payload": payload})
+                raw_records.append({"region": region, "payload": response.json()})
                 time.sleep(0.15)
         return {"records": raw_records, "fetched_at": utc_now().isoformat()}
 
@@ -109,6 +117,9 @@ class ObservedWeatherConnector(BaseConnector):
                     except (TypeError, ValueError):
                         continue
                     if numeric in (-999.0, -9999.0):
+                        continue
+                    import math
+                    if not math.isfinite(numeric):
                         continue
                     observations.append({
                         "date": date_value,
@@ -137,6 +148,73 @@ class ObservedWeatherConnector(BaseConnector):
             raise ValueError("Unexpected Australia weather series.")
 
     def save(self, frame: pd.DataFrame) -> int:
+        if not GRID_WEIGHTS_PATH.exists():
+            raise RuntimeError("Australia cotton grid weights are missing; rebuild the footprint first.")
+        weights = pd.read_parquet(GRID_WEIGHTS_PATH)
+        areas = pd.read_parquet(PROCESSED_DIR / "australia_cotton_footprint_areas.parquet")
+        area_lookup = areas.set_index("valley")["area_ha"].to_dict()
+
+        grid_frame = frame[frame["region"].astype(str).str.startswith("grid:")].copy()
+        grid_frame["grid_key"] = grid_frame["region"]
+        weighted_rows = []
+
+        for date_value, date_group in grid_frame.groupby("date"):
+            for series, series_group in date_group.groupby("series"):
+                values = series_group.set_index("grid_key")["value"]
+                sample = series_group.iloc[0]
+                valley_values = {}
+                for valley in sorted(weights["valley"].dropna().unique(), key=str):
+                    if valley == "Australia cotton belt":
+                        continue
+                    region_weights = weights[weights["valley"] == valley]
+                    weighted = 0.0
+                    weight_sum = 0.0
+                    for grid_row in region_weights.itertuples(index=False):
+                        key = f"grid:{float(grid_row.grid_lat):.6f},{float(grid_row.grid_lon):.6f}"
+                        if key in values.index:
+                            weighted += float(values[key]) * float(grid_row.weight)
+                            weight_sum += float(grid_row.weight)
+                    if weight_sum > 0:
+                        value = weighted / weight_sum
+                        valley_values[valley] = value
+                        weighted_rows.append({
+                            "date": date_value,
+                            "series": series,
+                            "region": valley,
+                            "value": value,
+                            "unit": sample["unit"],
+                            "source": SOURCE,
+                            "published_at": sample["published_at"],
+                            "ingested_at": sample["ingested_at"],
+                        })
+
+                available = [valley for valley in valley_values if float(area_lookup.get(valley, 0.0)) > 0]
+                belt_area = sum(float(area_lookup[valley]) for valley in available)
+                if belt_area > 0:
+                    belt_value = sum(valley_values[valley] * float(area_lookup[valley]) for valley in available) / belt_area
+                    weighted_rows.append({
+                        "date": date_value,
+                        "series": series,
+                        "region": "Australia cotton belt",
+                        "value": belt_value,
+                        "unit": sample["unit"],
+                        "source": SOURCE,
+                        "published_at": sample["published_at"],
+                        "ingested_at": sample["ingested_at"],
+                    })
+
+        if not weighted_rows:
+            raise RuntimeError("NASA POWER grid observations could not be aggregated by footprint weights.")
+        frame = pd.DataFrame(weighted_rows, columns=OBSERVATION_COLUMNS)
+
+        if self.data_path.exists():
+            existing = pd.read_parquet(self.data_path)
+            target_regions = set(weights["valley"].dropna().unique())
+            target_regions.add("Australia cotton belt")
+            target_regions.add("Australia cotton belt (point-sample)")
+            existing = existing[~existing["region"].isin(sorted(target_regions))]
+            existing.to_parquet(self.data_path, index=False)
+
         added = save_observations(frame, self.data_path)
         RAW_DIR.mkdir(parents=True, exist_ok=True)
         latest = pd.to_datetime(frame["date"]).max()
@@ -149,12 +227,18 @@ class ObservedWeatherConnector(BaseConnector):
             "first_year": FIRST_YEAR,
             "latest_data_date": latest.strftime("%Y-%m-%d"),
             "observation_rows": len(pd.read_parquet(self.data_path)) if self.data_path.exists() else len(frame),
-            "area_weighting": "Point samples from provisional valley/whole-belt locations; exact CLUM weights pending.",
+            "area_weighting": "Valley rainfall and temperatures are area-weighted over NASA POWER grid points using per-valley CLUM/NSW Land Use footprint grid fractions. The whole belt is recomputed from valley values weighted by real valley hectares.",
+            "grid_weight_source": "data/processed/australia_cotton_grid_weights.parquet",
+            "legacy_point_samples_removed": True,
         }
         WEATHER_METADATA.parent.mkdir(parents=True, exist_ok=True)
         temporary = WEATHER_METADATA.with_suffix(".tmp")
         temporary.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+        os.replace(temporary, WEATHER_METADATA)
         return added
+
+
+inject_windows_truststore()
 
 
 def refresh_australia_observed_weather(dry_run: bool = False) -> dict[str, Any]:

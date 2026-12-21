@@ -1,11 +1,175 @@
 {
-  "source": "ABARES Catchment Scale Land Use of Australia 2023",
+  "source": "ABARES Catchment Scale Land Use of Australia \u2013 Commodities \u2013 Update December 2023",
   "licence": "Creative Commons Attribution 4.0 International",
-  "source_url": "https://www.agriculture.gov.au/abares/aclump/land-use/catchment-scale-land-use-and-commodities-update-2023",
-  "commodity_download_url": "https://www.agriculture.gov.au/sites/default/files/documents/CLUM_Commodities_2023.zip",
-  "image_service_url": "https://di-daa.img.arcgis.com/arcgis/rest/services/Land_and_vegetation/Catchment_Scale_Land_Use_Agricultural_Industries/ImageServer",
-  "status": "provisional_reference_only",
-  "caveat": "Cotton rotates; this map is a region reference and is not a claim of current planted cotton or exact CLUM commodity area.",
-  "boundary_source": "Bureau of Meteorology Geofabric is the intended catchment boundary source; it is CC BY 4.0.",
-  "exact_cotton_area_available": false
+  "doi": "10.25814/zfjz-jt75",
+  "commodity_download_url": "https://data.gov.au/data/dataset/8af26be3-da5d-4255-b554-f615e950e46d/resource/b216cf90-f4f0-4d88-980f-af7d1ad746cb/download/clum_commodities_2023.zip",
+  "clum_shapefile_fields": [
+    "OBJECTID",
+    "Commod_dsc",
+    "Broad_type",
+    "Source_yr",
+    "State",
+    "Area_ha",
+    "Lucodev8n",
+    "Date",
+    "Tertiary",
+    "geometry"
+  ],
+  "cotton_classes": {
+    "dryland": {
+      "Lucodev8n": 336,
+      "Tertiary": "3.3.6 Cotton",
+      "area_ha": 34823.89482946683
+    },
+    "irrigated": {
+      "Lucodev8n": 436,
+      "Tertiary": "4.3.6 Irrigated cotton",
+      "area_ha": 319817.95948712813
+    }
+  },
+  "status": "real_abares_clum",
+  "exact_cotton_area_available": true,
+  "cotton_area_ha": 354641.85431659495,
+  "valley_assignment": "BoM Hydrology Reporting Region RiverRegion polygons, clipped to the cotton bounding box and assigned by CLUM polygon representative point",
+  "murrumbidgee_proxy": "BENANEE-WILLANDRA CREEK is used as the only available Geofabric RiverRegion containing Murrumbidgee-area CLUM points; label it as an explicit proxy until a full Murrumbidgee boundary is available",
+  "mapping_years": [
+    {
+      "valley": "Border Rivers",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 1274.940994262,
+      "polygons": 5,
+      "drought_flag": true
+    },
+    {
+      "valley": "Border Rivers",
+      "date": 2019,
+      "source_yr": 2013,
+      "area_ha": 45708.51772404631,
+      "polygons": 87,
+      "drought_flag": true
+    },
+    {
+      "valley": "Central Queensland",
+      "date": 2019,
+      "source_yr": 2016,
+      "area_ha": 3175.0710490359943,
+      "polygons": 7,
+      "drought_flag": true
+    },
+    {
+      "valley": "Central Queensland",
+      "date": 2019,
+      "source_yr": 2017,
+      "area_ha": 36949.503665335105,
+      "polygons": 75,
+      "drought_flag": true
+    },
+    {
+      "valley": "Condamine-Balonne / Darling Downs",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 7982.542440416,
+      "polygons": 87,
+      "drought_flag": true
+    },
+    {
+      "valley": "Condamine-Balonne / Darling Downs",
+      "date": 2019,
+      "source_yr": 2012,
+      "area_ha": 80506.94297909539,
+      "polygons": 200,
+      "drought_flag": true
+    },
+    {
+      "valley": "Condamine-Balonne / Darling Downs",
+      "date": 2019,
+      "source_yr": 2013,
+      "area_ha": 96497.2466487935,
+      "polygons": 119,
+      "drought_flag": true
+    },
+    {
+      "valley": "Condamine-Balonne / Darling Downs",
+      "date": 2019,
+      "source_yr": 2015,
+      "area_ha": 1659.0130615199998,
+      "polygons": 2,
+      "drought_flag": true
+    },
+    {
+      "valley": "Darling (lower)",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 13693.999163224966,
+      "polygons": 73,
+      "drought_flag": true
+    },
+    {
+      "valley": "Gwydir",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 806.3756103518999,
+      "polygons": 4,
+      "drought_flag": true
+    },
+    {
+      "valley": "Lachlan",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 7189.178173069,
+      "polygons": 62,
+      "drought_flag": true
+    },
+    {
+      "valley": "Macquarie",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 52520.844590213,
+      "polygons": 587,
+      "drought_flag": true
+    },
+    {
+      "valley": "Murrumbidgee",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 1081.0380105972,
+      "polygons": 21,
+      "drought_flag": true
+    },
+    {
+      "valley": "Namoi",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 2588.56455051932,
+      "polygons": 12,
+      "drought_flag": true
+    },
+    {
+      "valley": "Northern Territory",
+      "date": 2022,
+      "source_yr": 2022,
+      "area_ha": 2998.2514839165,
+      "polygons": 22,
+      "drought_flag": false
+    },
+    {
+      "valley": "Ord",
+      "date": 2017,
+      "source_yr": 2016,
+      "area_ha": 8.63797020913,
+      "polygons": 3,
+      "drought_flag": true
+    },
+    {
+      "valley": "Other western Australia",
+      "date": 2017,
+      "source_yr": 2017,
+      "area_ha": 1.1862019896509999,
+      "polygons": 2,
+      "drought_flag": true
+    }
+  ],
+  "caveat": "Cotton rotates; this is mapped commodity footprint, not current planted cotton acreage.",
+  "grid_source": "NASA POWER native grid approximation 0.5 deg latitude by 0.625 deg longitude"
 }

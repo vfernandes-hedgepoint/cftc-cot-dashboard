@@ -19,3 +19,9 @@ pyshp
 ecmwf-opendata
 xarray
 cfgrib
+truststore; platform_system == "Windows"
+geopandas
+shapely
+pyogrio
+h5netcdf
+netCDF4

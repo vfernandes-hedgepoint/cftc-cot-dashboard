@@ -19,6 +19,7 @@ from australia.common import (
     save_observations,
 )
 from australia.footprint import VALLEY_CENTROIDS
+from australia.tls import inject_windows_truststore
 
 LOGGER = logging.getLogger(__name__)
 SOURCE = "ECMWF Open Data 7-day rainfall forecast"
@@ -49,20 +50,32 @@ class ForecastConnector(BaseConnector):
         RAW_DIR.mkdir(parents=True, exist_ok=True)
         issue = utc_now().floor("12h")
         grib_path = RAW_DIR / f"ecmwf_tp_{issue.strftime('%Y%m%d_%H')}.grib2"
-        client = Client(source="ecmwf", verify=True)
-        client.retrieve(
-            model="ifs",
-            stream="oper",
-            type="fc",
-            levtype="sfc",
-            param="tp",
-            date=issue.strftime("%Y%m%d"),
-            time=issue.hour,
-            step=tuple(range(24, 169, 24)),
-            target=str(grib_path),
-        )
+        retrieval_error = None
+        for candidate_issue in (issue, issue - pd.Timedelta(hours=6), issue - pd.Timedelta(hours=12), issue - pd.Timedelta(hours=18), issue - pd.Timedelta(hours=24)):
+            candidate_issue = pd.Timestamp(candidate_issue).floor("6h")
+            for source_name in ("ecmwf", "aws", "azure", "google"):
+                try:
+                    client = Client(source=source_name, verify=True)
+                    client.retrieve(
+                        model="ifs",
+                        stream="oper",
+                        type="fc",
+                        levtype="sfc",
+                        param="tp",
+                        date=candidate_issue.strftime("%Y%m%d"),
+                        time=candidate_issue.hour,
+                        step=tuple(range(24, 169, 24)),
+                        target=str(grib_path),
+                    )
+                    if grib_path.exists():
+                        issue = candidate_issue
+                        break
+                except Exception as exc:
+                    retrieval_error = exc
+            if grib_path.exists():
+                break
         if not grib_path.exists():
-            raise RuntimeError("ECMWF open-data download did not create the GRIB target.")
+            raise RuntimeError(f"ECMWF open-data retrieval failed after source/cycle fallback ({type(retrieval_error).__name__ if retrieval_error else 'Unknown'}).")
 
         try:
             import importlib
@@ -73,31 +86,52 @@ class ForecastConnector(BaseConnector):
                 lons = ds["longitude"].values
                 values = tp.values
         except Exception as exc:
-            raise RuntimeError(f"ECMWF forecast GRIB could not be opened ({type(exc).__name__}).") from None
+            raise RuntimeError(f"ECMWF forecast GRIB could not be opened ({type(exc).__name__}: {exc}).") from exc
 
         rows = []
-        preview = []
+        preview = {"accumulated": None, "lat_grid": None, "lon_grid": None}
+        previous_field = None
         for forecast_hour in range(24, 169, 24):
             index = (forecast_hour // 24) - 1
             if index >= len(values):
                 continue
-            daily_field = np.asarray(values[index]) * 1000.0
-            if len(lats.shape) == 1:
+            cumulative_field = np.asarray(values[index], dtype="float32") * 1000.0
+            daily_field = cumulative_field if previous_field is None else np.maximum(cumulative_field - previous_field, 0.0)
+            previous_field = cumulative_field
+
+            if np.asarray(lats).ndim == 1:
                 lat_grid, lon_grid = np.meshgrid(lats, lons, indexing="ij")
             else:
-                lat_grid, lon_grid = lats, lons
-            for name, (lat, lon) in VALLEY_CENTROIDS.items():
-                distances = (lat_grid - lat) ** 2 + (lon_grid - lon) ** 2
-                iy, ix = np.unravel_index(int(distances.argmin()), distances.shape)
-                rainfall = float(daily_field[iy, ix])
-                rows.append({"region": name, "forecast_hour": forecast_hour, "value": max(rainfall, 0.0), "issue": issue.isoformat()})
-            step_preview = np.asarray(daily_field)
-            if not preview:
-                accumulated_preview = np.zeros_like(step_preview, dtype="float32")
+                lat_grid, lon_grid = np.asarray(lats), np.asarray(lons)
+
+            weight_path = PROCESSED_DIR / "australia_cotton_grid_weights.parquet"
+            if weight_path.exists():
+                weights = pd.read_parquet(weight_path)
+                for name in weights["valley"].dropna().unique():
+                    region_weights = weights[weights["valley"] == name]
+                    weighted_values = []
+                    weight_values = []
+                    for _, grid_row in region_weights.iterrows():
+                        distances = (lat_grid - float(grid_row["grid_lat"])) ** 2 + (lon_grid - float(grid_row["grid_lon"])) ** 2
+                        iy, ix = np.unravel_index(int(distances.argmin()), distances.shape)
+                        weighted_values.append(float(daily_field[iy, ix]))
+                        weight_values.append(float(grid_row["weight"]))
+                    weight_sum = sum(weight_values)
+                    rainfall = sum(value * weight for value, weight in zip(weighted_values, weight_values)) / weight_sum if weight_sum > 0 else 0.0
+                    rows.append({"region": name, "forecast_hour": forecast_hour, "value": max(rainfall, 0.0), "issue": issue.isoformat()})
             else:
-                accumulated_preview = np.asarray(preview["accumulated"]) if isinstance(preview, dict) else accumulated_preview
-            accumulated_preview = accumulated_preview + np.maximum(step_preview, 0.0)
-            preview = {"accumulated": accumulated_preview, "lat_grid": lat_grid, "lon_grid": lon_grid}
+                for name, (lat, lon) in VALLEY_CENTROIDS.items():
+                    distances = (lat_grid - lat) ** 2 + (lon_grid - lon) ** 2
+                    iy, ix = np.unravel_index(int(distances.argmin()), distances.shape)
+                    rainfall = float(daily_field[iy, ix])
+                    rows.append({"region": name, "forecast_hour": forecast_hour, "value": max(rainfall, 0.0), "issue": issue.isoformat()})
+
+            if preview["accumulated"] is None:
+                preview = {"accumulated": np.zeros_like(daily_field, dtype="float32"), "lat_grid": lat_grid, "lon_grid": lon_grid}
+            preview["accumulated"] = preview["accumulated"] + np.maximum(np.asarray(daily_field), 0.0)
+
+        if preview["accumulated"] is None:
+            raise RuntimeError("ECMWF GRIB contained no 24-hour forecast fields.")
 
         valley_totals = {}
         for row in rows:
@@ -175,9 +209,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    inject_windows_truststore()
     result = refresh_australia_forecast(dry_run=args.dry_run)
     return 0 if result["status"] == "ok" else 1
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+def cumulative_to_daily_fields(values: list | tuple | Any) -> list:
+    import numpy as np
+
+    previous = None
+    daily_fields = []
+    for value in values:
+        cumulative = np.asarray(value, dtype="float32")
+        daily = cumulative if previous is None else np.maximum(cumulative - previous, 0.0)
+        daily_fields.append(daily)
+        previous = cumulative
+    return daily_fields

@@ -1,0 +1,6 @@
+{
+  "source": "ECMWF Open Data 7-day rainfall forecast",
+  "licence": "ECMWF Open Data CC BY 4.0",
+  "source_url": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+  "latest_data_date": "2026-12-24"
+}

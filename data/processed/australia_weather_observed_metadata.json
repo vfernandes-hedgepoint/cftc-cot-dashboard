@@ -1,0 +1,13 @@
+{
+  "source": "NASA POWER Daily AG",
+  "licence": "NASA POWER: public open data; cite project and data version/access date",
+  "source_url": "https://power.larc.nasa.gov/docs/referencing/",
+  "api_url": "https://power.larc.nasa.gov/api/temporal/daily/point",
+  "parameters": "PRECTOTCORR,T2M_MAX,T2M_MIN",
+  "first_year": 2016,
+  "latest_data_date": "2026-12-14",
+  "observation_rows": 156039,
+  "area_weighting": "Valley rainfall and temperatures are area-weighted over NASA POWER grid points using per-valley CLUM/NSW Land Use footprint grid fractions. The whole belt is recomputed from valley values weighted by real valley hectares.",
+  "grid_weight_source": "data/processed/australia_cotton_grid_weights.parquet",
+  "legacy_point_samples_removed": true
+}

@@ -13,6 +13,7 @@ import json
 import logging
 from pathlib import Path
 from typing import Any
+import importlib
 
 from australia.common import (
     ROOT_DIR,
@@ -55,53 +56,13 @@ VALLEY_BOXES = {
 }
 
 
-def _box_feature(name: str) -> dict[str, Any]:
-    coordinates = [VALLEY_BOXES[name] + [VALLEY_BOXES[name][0]]]
-    return {
-        "type": "Feature",
-        "properties": {"valley": name, "status": "provisional_reference_polygon"},
-        "geometry": {"type": "Polygon", "coordinates": coordinates},
-    }
+def build_real_footprint(*, dry_run: bool = False) -> dict:
+    rebuild = importlib.import_module("australia.footprint_rebuild")
+    return rebuild.build_real_footprint(dry_run=dry_run)
 
 
-def build_footprint_reference(*, dry_run: bool = False) -> dict[str, Any]:
-    """Build an explicit reference map; no exact cotton area is claimed without CLUM."""
-    geojson = {
-        "type": "FeatureCollection",
-        "crs": {"type": "name", "properties": {"name": "EPSG:4326"}},
-        "features": [_box_feature(name) for name in VALLEY_BOXES],
-    }
-    areas = [
-        {"valley": name, "area_ha": 0.0, "status": "not_verified_from_cotton_commodity_data"}
-        for name in VALLEY_BOXES
-    ]
-    weight_rows = [
-        {"valley": name, "grid_lat": VALLEY_CENTROIDS[name][0], "grid_lon": VALLEY_CENTROIDS[name][1], "weight": 1.0}
-        for name in VALLEY_BOXES
-    ]
-    metadata = {
-        "source": SOURCE,
-        "licence": "Creative Commons Attribution 4.0 International",
-        "source_url": CLUM_METADATA_URL,
-        "commodity_download_url": CLUM_COMMODITIES_URL,
-        "image_service_url": CLUM_IMAGE_URL,
-        "status": "provisional_reference_only",
-        "caveat": "Cotton rotates; this map is a region reference and is not a claim of current planted cotton or exact CLUM commodity area.",
-        "boundary_source": "Bureau of Meteorology Geofabric is the intended catchment boundary source; it is CC BY 4.0.",
-        "exact_cotton_area_available": False,
-    }
-    if dry_run:
-        return {"geojson": geojson, "areas": areas, "weights": weight_rows, "metadata": metadata}
-
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    FOOTPRINT_GEOJSON.write_text(json.dumps(geojson, indent=2) + "\n", encoding="utf-8")
-    FOOTPRINT_METADATA.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-
-    import pandas as pd
-    pd.DataFrame(areas).to_parquet(FOOTPRINT_AREAS, index=False)
-    pd.DataFrame(weight_rows).to_parquet(FOOTPRINT_WEIGHTS, index=False)
-    LOGGER.info("Wrote provisional Australian cotton footprint reference; exact area was not claimed.")
-    return {"geojson": geojson, "areas": areas, "weights": weight_rows, "metadata": metadata}
+def build_footprint_reference(*, dry_run: bool = False) -> dict:
+    return build_real_footprint(dry_run=dry_run)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -109,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    build_footprint_reference(dry_run=args.dry_run)
+    build_real_footprint(dry_run=args.dry_run)
     return 0
 
 
