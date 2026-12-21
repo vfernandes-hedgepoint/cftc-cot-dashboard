@@ -19,3 +19,4 @@ pyshp
 ecmwf-opendata
 xarray
 cfgrib
+truststore>=0.10,<1

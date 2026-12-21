@@ -13,6 +13,8 @@ import urllib3
 from bs4 import BeautifulSoup
 from urllib3.exceptions import InsecureRequestWarning
 
+from tls_system_certificates import system_trust_session
+
 
 API_URL = "https://api-comexstat.mdic.gov.br/general"
 UPDATED_DATE_URL = "https://api-comexstat.mdic.gov.br/general/dates/updated"
@@ -64,13 +66,10 @@ def _request_comexstat(payload: dict, language: str = "en") -> dict:
 
 
 def _request_text(url: str) -> str:
-    try:
-        response = requests.get(url, timeout=90)
-        response.raise_for_status()
-        return response.text
-    except requests.exceptions.SSLError:
-        urllib3.disable_warnings(InsecureRequestWarning)
-        response = requests.get(url, timeout=90, verify=False)
+    # TLS is always verified, against the OS certificate store (truststore): a company TLS-inspection root
+    # installed in Windows/macOS is trusted there. There is no second attempt with verify=False.
+    with system_trust_session() as session:
+        response = session.get(url, timeout=90)
         response.raise_for_status()
         return response.text
 
