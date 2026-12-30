@@ -1,11 +1,28 @@
 {
-  "source": "ABARES Catchment Scale Land Use of Australia 2023",
-  "licence": "Creative Commons Attribution 4.0 International",
-  "source_url": "https://www.agriculture.gov.au/abares/aclump/land-use/catchment-scale-land-use-and-commodities-update-2023",
-  "commodity_download_url": "https://www.agriculture.gov.au/sites/default/files/documents/CLUM_Commodities_2023.zip",
-  "image_service_url": "https://di-daa.img.arcgis.com/arcgis/rest/services/Land_and_vegetation/Catchment_Scale_Land_Use_Agricultural_Industries/ImageServer",
-  "status": "provisional_reference_only",
-  "caveat": "Cotton rotates; this map is a region reference and is not a claim of current planted cotton or exact CLUM commodity area.",
-  "boundary_source": "Bureau of Meteorology Geofabric is the intended catchment boundary source; it is CC BY 4.0.",
-  "exact_cotton_area_available": false
+  "source": "ABARES CLUM 2023 plus NSW Land Use 2017 northern rotation classes",
+  "status": "real_abares_clum_with_nsw_rotation",
+  "cotton_area_ha": 753303.0722878559,
+  "valley_assignment": "Representative points with CEWO Lachlan/Murrumbidgee overrides and BoM RiverRegion otherwise",
+  "murrumbidgee_boundary": "CEWO MDB valley boundary",
+  "lachlan_boundary": "CEWO MDB valley boundary",
+  "northern_nsw_rotation": "NSW Land Use 2017 Tertiary 430/436/336 in Gwydir, Namoi and Darling/Barwon-Mungindi area",
+  "nsw_overlay": {
+    "source": "NSW Land Use 2017 v1.5",
+    "licence": "CC BY 3.0 AU",
+    "classes": [
+      "3.3.6 Cotton",
+      "4.3.6 Irrigated cotton",
+      "4.3.0 Irrigated cropping"
+    ]
+  },
+  "grid_weights_method": "Representative point area_ha summed by valley and NASA 0.5x0.625 grid cell",
+  "excluded_valleys": [
+    "Ord",
+    "Other western Australia",
+    "Western Australia"
+  ],
+  "weight_rows": 187,
+  "whole_belt_weight_basis": "footprint hectares per valley",
+  "published_weights": "C:\\Users\\vfernandes\\Documents\\Projects\\cftc-cot-dashboard\\data\\reference\\australia_published_cotton_area_weights.csv",
+  "exact_cotton_area_available": true
 }
