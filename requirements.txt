@@ -19,7 +19,7 @@ pyshp
 ecmwf-opendata
 xarray
 cfgrib
-truststore; platform_system == "Windows"
+truststore>=0.10,<1
 geopandas
 shapely
 pyogrio
