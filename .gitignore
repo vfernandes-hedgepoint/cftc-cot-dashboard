@@ -9,5 +9,3 @@ data/raw/
 *.zip
 data/*.db
 *.py[cod]
-*.log
-logs/
