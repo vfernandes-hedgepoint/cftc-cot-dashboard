@@ -1,0 +1,16 @@
+{
+  "title": "Australian cotton valley published-area weights",
+  "period": "2020-2024",
+  "units": "hectares",
+  "source": "Cotton Australia Cotton Data Dashboard",
+  "source_url": "https://www.cottondata.com.au/",
+  "dashboard_report_url": "https://app.powerbi.com/view?r=eyJrIjoiZjcwN2I1OGMtMjcxMi00NWZjLWFmZDgtNWQ4ZGQ1Y2JmNjIwIiwidCI6IjAyYTQ0MWUwLTk5MjctNGVhMC04ZWM4LTE2MGY5MDFjNTE5YyJ9&pageName=ReportSection6c868b33579d550a6dfe&filterPaneEnabled=false&navContentPaneEnabled=false",
+  "licence_status": "Not verified: the dashboard snapshot does not expose an explicit licence or download terms.",
+  "gwy_2020_note": "Gwydir 2020 sum: 686 dryland + 2363 irrigated = 3049 ha.",
+  "gwy_2021_note": "Gwydir 2021 sum: 21700 dryland + 18226 irrigated = 39926 ha.",
+  "gwy_2022_note": "Gwydir 2022 sum: 51368 dryland + 61771 irrigated = 113139 ha.",
+  "gwy_2023_note": "Gwydir 2023 sum: 40000 dryland + 68000 irrigated = 108000 ha.",
+  "gwy_2024_note": "Gwydir 2024 sum: 35000 dryland + 45000 irrigated = 80000 ha.",
+  "complete": false,
+  "method": "Only verified Gwydir 2020-2024 values are populated. Remaining valleys retain null published areas and must not be inferred or invented."
+}

@@ -5,6 +5,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from pages_app.theme_colors import current_year_line_color
+
 
 REGION_STATES = {
     "Delta Region": ["AR", "TN", "MO", "MS", "AL", "LA"],
@@ -204,7 +206,7 @@ def render_cotton_state_precipitation(
         y="cumulative_ppt_mm",
         color="year_label",
         category_orders={"year_label": line_order},
-        color_discrete_map={str(seasonal_meta["current_year"]): "#0f172a", average_label: "#d97706"},
+        color_discrete_map={str(seasonal_meta["current_year"]): current_year_line_color(), average_label: "#d97706"},
         labels={
             "plot_date": "Season",
             "cumulative_ppt_mm": "Cumulative precipitation (mm)",

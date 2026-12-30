@@ -9,7 +9,8 @@ import time
 import pandas as pd
 import plotly.graph_objects as go
 import requests
-import urllib3
+
+from tls_system_certificates import system_trust_session
 
 
 GLAM_GETTBL_URL = "https://glam1.gsfc.nasa.gov/api/gettbl/v4"
@@ -92,19 +93,17 @@ def _request_text(url: str, params: list[tuple[str, str]] | None = None, timeout
     last_error: Exception | None = None
     for attempt in range(3):
         for trust_env in (True, False):
-            for verify in (True, False):
-                session = requests.Session()
-                session.trust_env = trust_env
-                try:
-                    if not verify:
-                        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-                    response = session.get(url, params=params, timeout=timeout, verify=verify)
-                    response.raise_for_status()
-                    return response.text
-                except (requests.exceptions.RequestException, requests.exceptions.SSLError) as exc:
-                    last_error = exc
-                finally:
-                    session.close()
+            # TLS is always verified, against the OS certificate store (truststore); the old loop also tried
+            # verify=False after an SSL error.
+            session = system_trust_session(trust_env=trust_env)
+            try:
+                response = session.get(url, params=params, timeout=timeout)
+                response.raise_for_status()
+                return response.text
+            except requests.exceptions.RequestException as exc:
+                last_error = exc
+            finally:
+                session.close()
         time.sleep(0.75 * (2 ** attempt))
     raise GlamNdviError(f"Could not fetch GLAM data from {url}: {last_error}")
 
@@ -327,7 +326,10 @@ def add_seasonal_plot_dates(frame: pd.DataFrame, start_month: int) -> pd.DataFra
     return output.sort_values(["season_year", "plot_date"])
 
 
-def build_ndvi_seasonal_chart(frame: pd.DataFrame, selected_years: list[int], start_month: int) -> go.Figure:
+def build_ndvi_seasonal_chart(
+    frame: pd.DataFrame, selected_years: list[int], start_month: int, current_year_color: str = "#0f172a"
+) -> go.Figure:
+    # current_year_color comes from the page (theme text color); this module stays free of Streamlit for the updaters.
     plot_df = add_seasonal_plot_dates(frame, start_month=start_month)
     current_year = max(selected_years)
     figure = go.Figure()
@@ -385,7 +387,7 @@ def build_ndvi_seasonal_chart(frame: pd.DataFrame, selected_years: list[int], st
                 mode="lines+markers",
                 name=str(year),
                 connectgaps=False,
-                line={"color": "#0f172a" if is_current else palette[index % len(palette)], "width": 4 if is_current else 2},
+                line={"color": current_year_color if is_current else palette[index % len(palette)], "width": 4 if is_current else 2},
                 marker={"size": 5 if is_current else 4},
                 customdata=year_df[["start_date", "end_date", "region", "sample_count"]],
                 hovertemplate=(
