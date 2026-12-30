@@ -1,0 +1,13 @@
+Commodity_Code,Commodity_Description,Country_Code,Country_Name,Market_Year,Calendar_Year,Month,Attribute_ID,Attribute_Description,Unit_ID,Unit_Description,Value
+2631000,Cotton,CH,China,2024,2026,11,57,Imports,27,1000 480 lb. Bales,5185.0
+2631000,Cotton,CH,China,2024,2026,11,28,Production,27,1000 480 lb. Bales,32000.0
+2631000,Cotton,CH,China,2025,2026,11,57,Imports,27,1000 480 lb. Bales,7246.0
+2631000,Cotton,CH,China,2025,2026,11,28,Production,27,1000 480 lb. Bales,35800.0
+2631000,Cotton,CH,China,2026,2026,12,57,Imports,27,1000 480 lb. Bales,7000.0
+2631000,Cotton,CH,China,2026,2026,12,28,Production,27,1000 480 lb. Bales,34000.0
+2631000,Cotton,IN,India,2024,2026,12,57,Imports,27,1000 480 lb. Bales,3041.0
+2631000,Cotton,IN,India,2024,2026,12,28,Production,27,1000 480 lb. Bales,24000.0
+2631000,Cotton,IN,India,2025,2026,12,57,Imports,27,1000 480 lb. Bales,5171.0
+2631000,Cotton,IN,India,2025,2026,12,28,Production,27,1000 480 lb. Bales,23600.0
+2631000,Cotton,IN,India,2026,2026,12,57,Imports,27,1000 480 lb. Bales,4000.0
+2631000,Cotton,IN,India,2026,2026,12,28,Production,27,1000 480 lb. Bales,22500.0

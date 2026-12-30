@@ -1,0 +1,20 @@
+﻿mes;volume_toneladas;valor_mil_usd;acumulado_ano_toneladas;acumulado_ano_valor_mil_usd;variacao_aa_quantidade_pct;variacao_aa_valor_pct;fonte;url_fonte;data_publicacao;data_coleta
+2024-01-01;350000;716603.0;350000;716603.0;146.8;118.0;GACC;http://english.customs.gov.cn/Statics/9d881f39-b241-4c6a-98fb-998804075dba.html;2024-03-18;2026-11-24
+2024-02-01;300000;609969.0;640000;1326572.0;245.7;207.2;GACC;http://english.customs.gov.cn/Statics/7e92d073-2f97-44ba-831e-544768817e6a.html;2024-03-08;2026-11-24
+2024-03-01;400000;827033.0;1040000;2153429.0;450.6;413.6;GACC;http://english.customs.gov.cn/Statics/b16e111d-b122-48bb-8fed-90df30847001.html;2024-04-18;2026-11-24
+2024-04-01;340000;710544.0;1380000;2863973.0;309.3;287.2;GACC;http://english.customs.gov.cn/Statics/68c63cae-499c-4778-b70f-7274565da7db.html;2024-05-20;2026-11-24
+2024-05-01;260000;543377.0;1650000;3407346.0;139.0;115.5;GACC;http://english.customs.gov.cn/Statics/61decf8c-80f4-4baf-a74c-b1661fe45beb.html;2024-06-19;2026-11-24
+2024-06-01;160000;324894.0;1800000;3732241.0;86.0;73.4;GACC;http://english.customs.gov.cn/Statics/6999d3e6-b8ed-4c4d-bd16-a90f4154819a.html;2024-07-18;2026-11-24
+2024-07-01;200000;409093.0;2000000;4140295.0;80.8;77.1;GACC;http://english.customs.gov.cn/Statics/1f29afc4-09ab-49a2-84cf-cc5013edc9d1.html;2024-08-19;2026-11-24
+2024-08-01;150000;299134.0;2150000;4439081.0;-14.3;-18.6;GACC;http://english.customs.gov.cn/Statics/e55bd98f-8787-41ad-8848-4ff36339f9fe.html;2024-09-19;2026-11-24
+2024-09-01;117256;231054.63;;;;;UN Comtrade;https://comtradeplus.un.org/;2025-07-06;2026-11-24
+2024-10-01;105720;199632.648;;;;;UN Comtrade;https://comtradeplus.un.org/;2025-07-04;2026-11-24
+2024-11-01;110000;202570.0;2480000;5074025.0;-64.6;-67.5;GACC;http://english.customs.gov.cn/Statics/09fd8502-a552-4294-ad84-ee703f0430e5.html;2024-12-23;2026-11-24
+2024-12-01;140000;256664.0;2620000;5330689.0;-48.7;-53.1;GACC;http://english.customs.gov.cn/Statics/f0701344-a675-4206-adf0-eeb625630dee.html;2025-01-23;2026-11-24
+2025-01-01;150000;280548.0;150000;280548.0;-56.8;-60.9;GACC;http://english.customs.gov.cn/Statics/2788fd3a-8af4-4e87-b61f-fdba22f7c831.html;2025-02-07;2026-11-24
+2025-02-01;120000;212730.0;260000;493278.0;-60.9;-65.1;GACC;http://english.customs.gov.cn/Statics/113e0622-eb9c-463a-8ca8-035e88f32f76.html;2025-03-07;2026-11-24
+2025-03-01;70000;136285.0;340000;628726.0;-81.4;-83.5;GACC;http://english.customs.gov.cn/Statics/3341a51d-979f-400b-88a0-c55b58201b09.html;2025-04-08;2026-11-24
+2025-04-01;60000;117081.0;400000;745814.0;-82.2;-83.5;GACC;http://english.customs.gov.cn/Statics/0a3eb106-4465-4b6d-8b99-864289b0b088.html;2025-05-08;2026-11-24
+2025-05-01;40000;68277.0;440000;814079.0;-86.3;-87.4;GACC;http://english.customs.gov.cn/Statics/4654ed9a-040c-4575-9a7a-ac10a020bb2a.html;2025-06-06;2026-11-24
+2025-06-01;30000;54663.0;460000;868370.0;-82.1;-83.1;GACC;http://english.customs.gov.cn/Statics/546cbce8-9275-4842-9b53-ddc3a31892ae.html;2025-07-04;2026-11-24
+2025-07-01;50000;101571.0;520000;969918.0;-73.2;-75.2;GACC;http://english.customs.gov.cn/Statics/9b78753e-680d-46de-80fa-905c70151989.html;2025-08-08;2026-11-24
