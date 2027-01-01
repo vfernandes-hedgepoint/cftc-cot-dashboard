@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-31T20:19:08",
-  "requested_start": "2026-12-15",
-  "requested_end": "2026-12-30",
-  "rows_written": 126599,
-  "dates_processed": 16,
+  "updated_at": "2027-01-01T20:37:51",
+  "requested_start": "2026-12-17",
+  "requested_end": "2026-12-31",
+  "rows_written": 126616,
+  "dates_processed": 15,
   "states": [
     "AL",
     "AR",
@@ -26,5 +26,5 @@
   "footprint_year": 2024,
   "missing_assets": [],
   "dataset_start": "2006-01-01",
-  "dataset_end": "2026-12-30"
+  "dataset_end": "2026-12-31"
 }
